@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoHydro IoT — Rere Farm 24/7 Cloud & Edge Portal</title>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+        .lcd-bezel {
+            background: linear-gradient(145deg, #0f172a, #1e293b);
+        }
+        .lcd-glass {
+            background: linear-gradient(180deg, #14532d 0%, #052e16 100%);
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.75);
+            text-shadow: 0 0 8px rgba(74, 222, 128, 0.65);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+    <!-- Toast Notification Stack -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== 1. SECURE LOGIN GATE (F-01) ==================== -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 p-4">
+        <div class="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/25">
+                            <i data-lucide="sprout" class="w-7 h-7 text-emerald-100"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-xl font-extrabold tracking-tight">EcoHydro IoT</h1>
+                                <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-black/25 rounded-full">Cloud 24/7</span>
+                            </div>
+                            <p class="text-xs text-emerald-100 mt-0.5">Rere Farm • Pakcoy Hydroponics Portal</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Masuk ke Portal Monitoring</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Sesi tersimpan otomatis di browser HP/Laptop agar akses cepat.</p>
+                </div>
+
+                <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2">
+                    <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                    <div>
+                        <div class="font-bold">Autentikasi Gagal (TC-02)</div>
+                        <div id="login-error-msg" class="mt-0.5">Email atau password tidak sesuai.</div>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email / Username</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
+                            <input type="text" id="login-email" required placeholder="tenant@thingsboard.org" class="w-full pl-10 pr-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Password</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
+                            <input type="password" id="login-password" required placeholder="••••••••••" class="w-full pl-10 pr-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+                    <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                        <span>Akses Cepat Demo / Uji DUPL:</span>
+                        <span class="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">F-01</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="fillDemoLogin(true)" class="py-1.5 px-2.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 hover:bg-emerald-200 text-emerald-800 dark:text-emerald-200 text-[11px] font-semibold transition flex items-center justify-center gap-1">
+                            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Akun Valid (TC-01)
+                        </button>
+                        <button type="button" onclick="fillDemoLogin(false)" class="py-1.5 px-2.5 rounded-lg bg-rose-100 dark:bg-rose-900/50 hover:bg-rose-200 text-rose-800 dark:text-rose-200 text-[11px] font-semibold transition flex items-center justify-center gap-1">
+                            <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Password Salah (TC-02)
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    Masuk ke Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 2. MAIN CLOUD & EDGE PORTAL ==================== -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+        <!-- Sticky Top Header -->
+        <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+
+                    <!-- Brand & Mode Badge -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+                                <i data-lucide="sprout" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">EcoHydro IoT</h1>
+                                    <span class="px-2 py-0.5 text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 rounded-full">Rere Farm</span>
+                                    <span id="connection-mode-badge" class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
+                                        SIMULATOR / EDGE DEMO
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">24/7 Cloud Telemetry • LoRa Ra-02 433 MHz • Offline-First</p>
+                            </div>
+                        </div>
+
+                        <!-- Mobile Theme & Logout -->
+                        <div class="flex items-center gap-1.5 lg:hidden">
+                            <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                                <i data-lucide="sun" class="w-4 h-4 hidden dark:inline"></i>
+                            </button>
+                            <button onclick="handleLogout()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-rose-600">
+                                <i data-lucide="log-out" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Global Telemetry & Cloud Actions -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- LoRa 433 MHz Link Pill -->
+                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <span class="relative flex h-2.5 w-2.5">
+                                <span id="lora-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span id="lora-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                            </span>
+                            <span class="font-semibold">LoRa:</span>
+                            <span id="top-lora-rssi" class="font-mono font-bold text-emerald-700 dark:text-emerald-400">-68 dBm</span>
+                            <span class="text-slate-300 dark:text-slate-600">|</span>
+                            <span id="top-lora-snr" class="font-mono">SNR 9.5</span>
+                            <span class="hidden sm:inline text-slate-300 dark:text-slate-600">|</span>
+                            <span id="top-lora-age" class="hidden sm:inline font-mono text-slate-500 dark:text-slate-400">Age 2s</span>
+                        </div>
+
+                        <!-- Cloud Setup (Auto-Login) Button -->
+                        <button onclick="openCloudModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+                            <i data-lucide="cloud-cog" class="w-4 h-4"></i>
+                            <span>Cloud Setup (24/7)</span>
+                        </button>
+
+                        <!-- Gateway Wi-Fi Online/Offline Toggle -->
+                        <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <button id="btn-gw-online" onclick="setGatewayWifi('online')" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm transition">
+                                <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                                <span>GW Online</span>
+                            </button>
+                            <button id="btn-gw-offline" onclick="setGatewayWifi('offline')" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">
+                                <i data-lucide="wifi-off" class="w-3.5 h-3.5"></i>
+                                <span>Offline</span>
+                            </button>
+                        </div>
+
+                        <!-- Dark / Light Theme Toggle -->
+                        <button onclick="toggleTheme()" class="hidden lg:flex p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition" title="Ganti Tema Terang/Gelap">
+                            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                            <i data-lucide="sun" class="w-4 h-4 hidden dark:inline"></i>
+                        </button>
+
+                        <!-- Logout -->
+                        <button onclick="handleLogout()" class="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:text-rose-600 text-xs font-semibold transition">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                            <span>Keluar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex items-center gap-1.5 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 overflow-x-auto">
+                    <button onclick="switchTab('overview')" id="tab-btn-overview" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm flex items-center gap-1.5 shrink-0">
+                        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Monitoring &amp; Kendali
+                    </button>
+                    <button onclick="switchTab('calibration')" id="tab-btn-calibration" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 shrink-0">
+                        <i data-lucide="terminal" class="w-3.5 h-3.5"></i> Kalibrasi &amp; Edge Simulator
+                    </button>
+                    <button onclick="switchTab('firmware')" id="tab-btn-firmware" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 shrink-0">
+                        <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Firmware ESP32 &amp; Panduan Hosting
+                    </button>
+                    <button onclick="switchTab('dupl')" id="tab-btn-dupl" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 shrink-0">
+                        <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> Validator DUPL (18 TC)
+                        <span id="tab-dupl-count" class="px-1.5 py-0.2 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 font-mono text-[10px]">0/18</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Dynamic Architecture Banner -->
+        <div id="arch-banner" class="bg-emerald-600 text-white transition-colors">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                    <i id="arch-banner-icon" data-lucide="cloud" class="w-4 h-4 shrink-0"></i>
+                    <span id="arch-banner-text">
+                        <strong>Arsitektur 24/7 Cloud Ready:</strong> Hubungkan ke <code>thingsboard.cloud</code> agar data kebun terus tersimpan walaupun HP &amp; Laptop Anda mati.
+                    </span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 font-mono text-[11px]">
+                    <span class="bg-black/20 px-2.5 py-0.5 rounded-full">Antrean Flash: <strong id="flash-queue-badge">0</strong> log</span>
+                    <span class="bg-black/20 px-2.5 py-0.5 rounded-full">Sync: <strong id="last-sync-time">Baru saja</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 1: OVERVIEW (MONITORING & CONTROL) ==================== -->
+        <main id="tab-overview" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 w-full flex-1">
+
+            <!-- Row 1: 5 Telemetry & Radio Cards -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <!-- pH Larutan -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">pH Larutan</span>
+                        <span id="badge-ph" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">Ideal</span>
+                    </div>
+                    <div class="mt-2.5 flex items-baseline gap-1.5">
+                        <span id="val-ph" class="text-3xl font-extrabold font-mono text-slate-900 dark:text-white">6.05</span>
+                        <span class="text-xs text-slate-400">pH</span>
+                    </div>
+                    <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between text-[11px] text-slate-500">
+                        <span>Target: <strong id="lbl-target-ph" class="text-slate-700 dark:text-slate-300">5.5–6.5</strong></span>
+                        <span id="val-ph-mv" class="font-mono">1262 mV</span>
+                    </div>
+                </div>
+
+                <!-- TDS Nutrisi -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kepekatan TDS</span>
+                        <span id="badge-tds" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">Ideal</span>
+                    </div>
+                    <div class="mt-2.5 flex items-baseline gap-1.5">
+                        <span id="val-tds" class="text-3xl font-extrabold font-mono text-slate-900 dark:text-white">1100</span>
+                        <span class="text-xs text-slate-400">ppm</span>
+                    </div>
+                    <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between text-[11px] text-slate-500">
+                        <span>Target: <strong id="lbl-target-tds" class="text-slate-700 dark:text-slate-300">1050–1200</strong></span>
+                        <span id="val-tds-mv" class="font-mono">1495 mV</span>
+                    </div>
+                </div>
+
+                <!-- Suhu Air DS18B20 -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Suhu Air (`tw`)</span>
+                        <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300">DS18B20</span>
+                    </div>
+                    <div class="mt-2.5 flex items-baseline gap-1">
+                        <span id="val-tw" class="text-3xl font-extrabold font-mono text-slate-900 dark:text-white">28.5</span>
+                        <span class="text-sm font-semibold text-slate-400">°C</span>
+                    </div>
+                    <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between text-[11px] text-slate-500">
+                        <span>GPIO25 OneWire</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-semibold">Kompensasi 2%</span>
+                    </div>
+                </div>
+
+                <!-- Suhu & Kelembapan Udara DHT22 -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Udara (`t` &amp; `h`)</span>
+                        <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300">DHT22</span>
+                    </div>
+                    <div class="mt-2.5 flex items-center gap-3">
+                        <div>
+                            <span id="val-temp" class="text-2xl font-extrabold font-mono text-slate-900 dark:text-white">31.2</span>
+                            <span class="text-xs text-slate-400">°C</span>
+                        </div>
+                        <div class="h-6 w-px bg-slate-200 dark:bg-slate-700"></div>
+                        <div>
+                            <span id="val-hum" class="text-2xl font-extrabold font-mono text-blue-600 dark:text-blue-400">71</span>
+                            <span class="text-xs text-slate-400">%</span>
+                        </div>
+                    </div>
+                    <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between text-[11px] text-slate-500">
+                        <span>GPIO23</span>
+                        <span>Greenhouse Pakcoy</span>
+                    </div>
+                </div>
+
+                <!-- LoRa Ra-02 433MHz Telemetry Card -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Radio LoRa 433MHz</span>
+                        <span id="badge-lora-alive" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">ALIVE</span>
+                    </div>
+                    <div class="mt-2.5 flex items-baseline gap-2">
+                        <span id="val-rssi" class="text-2xl font-extrabold font-mono text-slate-900 dark:text-white">-68</span>
+                        <span class="text-xs text-slate-400">dBm</span>
+                        <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 ml-auto">SNR <strong id="val-snr">9.5</strong></span>
+                    </div>
+                    <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between text-[11px] text-slate-500">
+                        <span>Paket: <strong id="val-rx-n" class="font-mono text-slate-700 dark:text-slate-300">#142</strong></span>
+                        <span>Age: <strong id="val-rx-age" class="font-mono">2s</strong></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Row 2: Hardware LCD 16x2 Replica + Fail-Safe Status -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <!-- LCD 16x2 Replica (F-03) -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <i data-lucide="monitor" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            Replika LCD 16×2 I2C (0x27) • 4 Slide
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="lcd-slide-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">Slide 1/4</span>
+                            <button onclick="nextLcdSlide()" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-[10px] font-semibold">Next</button>
+                        </div>
+                    </div>
+
+                    <div class="lcd-bezel p-3 rounded-xl border border-slate-700 flex items-center gap-3">
+                        <div class="lcd-glass flex-1 rounded-lg px-3.5 py-2.5 font-mono text-sm sm:text-base font-bold text-emerald-300 tracking-wider leading-snug border border-emerald-900">
+                            <div id="lcd-line-1" class="whitespace-pre">Status:         </div>
+                            <div id="lcd-line-2" class="whitespace-pre">Normal        ON</div>
+                        </div>
+                        <div class="flex flex-col gap-2.5 pr-1 shrink-0">
+                            <div class="flex items-center gap-1.5">
+                                <span id="led-green" class="w-3.5 h-3.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+                                <span class="text-[10px] font-mono text-slate-300">OK</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span id="led-red" class="w-3.5 h-3.5 rounded-full bg-slate-700"></span>
+                                <span class="text-[10px] font-mono text-slate-400">ERR</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edge Operational Status & Anti-Overdose Guardrails -->
+                <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Status Sistem (`st`)</span>
+                                <div class="flex items-center gap-2 mt-1.5">
+                                    <span id="status-dot" class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                    <h2 id="status-text" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">Normal</h2>
+                                </div>
+                            </div>
+                            <div class="flex gap-1">
+                                <button onclick="applyQuickScenario('normal')" class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold border border-emerald-200 dark:border-emerald-800">Normal</button>
+                                <button onclick="applyQuickScenario('ph_disconnect')" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[10px] font-bold border border-rose-200 dark:border-rose-800">Uji Fault</button>
+                            </div>
+                        </div>
+                        <p id="status-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                            Parameter pH dan nutrisi berada pada titik optimal pertumbuhan Pakcoy.
+                        </p>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pengaman Anti-Overdosis</span>
+                                <div class="flex items-baseline gap-2 mt-1.5">
+                                    <h2 class="text-xl font-extrabold font-mono"><span id="doses-hour-val">0</span> / 6</h2>
+                                    <span class="text-xs text-slate-400">dosis / jam</span>
+                                </div>
+                            </div>
+                            <button onclick="resetSafetyCounters()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-[11px] font-semibold">Reset Jeda</button>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                            <span id="cooldown-label" class="text-emerald-600 dark:text-emerald-400 font-semibold">Siap Dosing (0s)</span>
+                            <span class="font-mono text-[11px] text-slate-400">MIX_WAIT: 5m</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Row 3: Historical & Live Chart + 4-Channel Dosing Control -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Left 7 Cols: Time-Series Chart with Cloud History Fetcher -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white">Grafik Telemetri &amp; Riwayat Cloud (F-08)</h3>
+                                <p class="text-xs text-slate-500">Data tersimpan 24/7 di ThingsBoard Cloud meski PC/HP mati</p>
+                            </div>
+                            <!-- Timeframe Selector (Live vs Cloud Historical) -->
+                            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs">
+                                <button onclick="setChartTimeframe('live')" id="tf-btn-live" class="px-2.5 py-1 rounded-lg font-bold bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-xs">Live</button>
+                                <button onclick="setChartTimeframe('1h')" id="tf-btn-1h" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 dark:text-slate-400">1 Jam</button>
+                                <button onclick="setChartTimeframe('6h')" id="tf-btn-6h" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 dark:text-slate-400">6 Jam</button>
+                                <button onclick="setChartTimeframe('24h')" id="tf-btn-24h" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 dark:text-slate-400">24 Jam</button>
+                            </div>
+                        </div>
+
+                        <div class="relative w-full h-72 sm:h-80">
+                            <canvas id="telemetryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex gap-3">
+                            <span class="flex items-center gap-1.5 font-semibold text-emerald-600"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> pH</span>
+                            <span class="flex items-center gap-1.5 font-semibold text-rose-600"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> TDS (ppm)</span>
+                            <span class="flex items-center gap-1.5 font-semibold text-sky-600"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> T. Air</span>
+                            <span class="flex items-center gap-1.5 font-semibold text-amber-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> T. Udara</span>
+                        </div>
+                        <span id="chart-source-label" class="font-mono text-[11px] text-slate-400">Sumber: Simulator Stream</span>
+                    </div>
+                </div>
+
+                <!-- Right 5 Cols: 4-Channel Dosing RPC Control & Threshold Presets -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white">Kendali Pompa Dosing (F-05)</h3>
+                                <p class="text-xs text-slate-500">Auto Edge &amp; Manual Downlink RPC ThingsBoard</p>
+                            </div>
+                            <span id="dosing-lock-pill" class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold">Auto Aktif</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5 mt-3.5">
+                            <!-- Nutrisi A -->
+                            <div id="relay-box-nuta" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-[10px] font-mono text-slate-400">IN3 • GPIO18</span>
+                                    <span id="relay-tag-nuta" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-700">OFF</span>
+                                </div>
+                                <div class="text-xs font-bold mt-1">Nutrisi Pekatan A</div>
+                                <button onclick="triggerDose('nutrient', true)" class="mt-2 w-full py-1.5 px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:border-emerald-500 text-[11px] font-semibold transition">Picu A+B (3s)</button>
+                            </div>
+
+                            <!-- Nutrisi B -->
+                            <div id="relay-box-nutb" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-[10px] font-mono text-slate-400">IN4 • GPIO19</span>
+                                    <span id="relay-tag-nutb" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-700">OFF</span>
+                                </div>
+                                <div class="text-xs font-bold mt-1">Nutrisi Pekatan B</div>
+                                <button onclick="triggerDose('nutrient', true)" class="mt-2 w-full py-1.5 px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:border-emerald-500 text-[11px] font-semibold transition">Picu A+B (3s)</button>
+                            </div>
+
+                            <!-- pH Down -->
+                            <div id="relay-box-phdown" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-[10px] font-mono text-slate-400">IN1 • GPIO16</span>
+                                    <span id="relay-tag-phdown" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-700">OFF</span>
+                                </div>
+                                <div class="text-xs font-bold mt-1">Pompa pH-Down</div>
+                                <button onclick="triggerDose('phdown', true)" class="mt-2 w-full py-1.5 px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:border-emerald-500 text-[11px] font-semibold transition">Picu pH- (2s)</button>
+                            </div>
+
+                            <!-- pH Up -->
+                            <div id="relay-box-phup" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-[10px] font-mono text-slate-400">IN2 • GPIO17</span>
+                                    <span id="relay-tag-phup" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-700">OFF</span>
+                                </div>
+                                <div class="text-xs font-bold mt-1">Pompa pH-Up</div>
+                                <button onclick="triggerDose('phup', true)" class="mt-2 w-full py-1.5 px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:border-emerald-500 text-[11px] font-semibold transition">Picu pH+ (2s)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Remote Shared Attributes Threshold Form (F-06) -->
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold flex items-center gap-1.5">
+                                <i data-lucide="sliders" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                Preset Ambang Batas Target (F-06)
+                            </span>
+                            <span class="text-[10px] font-mono text-slate-400">SHARED_SCOPE</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2 text-xs">
+                            <div>
+                                <label class="block text-[10px] text-slate-500 mb-0.5">pH Min</label>
+                                <input type="number" step="0.1" id="inp-ph-min" value="5.5" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-500 mb-0.5">pH Max</label>
+                                <input type="number" step="0.1" id="inp-ph-max" value="6.5" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-500 mb-0.5">TDS Min</label>
+                                <input type="number" step="10" id="inp-tds-min" value="1050" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-500 mb-0.5">TDS Max</label>
+                                <input type="number" step="10" id="inp-tds-max" value="1200" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono">
+                            </div>
+                        </div>
+                        <button onclick="pushThresholdPresets()" class="mt-2.5 w-full py-2 px-3 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:opacity-90 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+                            Simpan &amp; Sinkronkan Ambang Batas
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Row 4: Alarms, Dosing Audit Log & Offline-First Flash Queue -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Alarms & Dosing Log (F-10) -->
+                <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold flex items-center gap-2">
+                            <i data-lucide="bell-ring" class="w-4 h-4 text-rose-500"></i>
+                            Peringatan Kritis &amp; Riwayat Dosing (F-10)
+                        </h3>
+                        <button onclick="exportLogsCsv()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-[11px] font-semibold flex items-center gap-1">
+                            <i data-lucide="download" class="w-3 h-3"></i> Export CSV
+                        </button>
+                    </div>
+
+                    <div id="alarm-container" class="space-y-2 max-h-28 overflow-y-auto">
+                        <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+                            <span>Sistem normal. Tidak ada alarm aktif.</span>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 max-h-40 overflow-y-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[10px] uppercase text-slate-500">
+                                    <th class="py-2 px-3">Waktu</th>
+                                    <th class="py-2 px-3">Pompa</th>
+                                    <th class="py-2 px-3">Pemicu</th>
+                                    <th class="py-2 px-3">Cloud</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dosing-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
+                                <tr><td colspan="4" class="py-4 text-center text-slate-400 font-sans">Belum ada aktivitas dosing tercatat.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Offline-First Flash Queue & LoRa Packet Stream (F-07 & F-09) -->
+                <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold flex items-center gap-2">
+                                <i data-lucide="database" class="w-4 h-4 text-emerald-500"></i>
+                                Stream Paket LoRa &amp; Memori Flash Offline-First
+                            </h3>
+                            <p class="text-[11px] text-slate-500">Saat Gateway Offline, paket ditahan (`PENDING_SYNC`) dan dikirim massal saat Online.</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 max-h-64 overflow-y-auto">
+                        <table class="w-full text-left border-collapse text-xs font-mono">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[10px] uppercase text-slate-500">
+                                    <th class="py-2 px-3">Waktu</th>
+                                    <th class="py-2 px-3">JSON LoRa (`id: rerefarm`)</th>
+                                    <th class="py-2 px-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="packet-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ==================== TAB 2: CALIBRATION & ADC SIMULATOR (F-02 & F-04) ==================== -->
+        <section id="tab-calibration" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 w-full flex-1">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Raw ADC Voltage Sliders -->
+                <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div>
+                        <h2 class="text-base font-bold">Simulator Tegangan Mentah ADC ESP32 #1</h2>
+                        <p class="text-xs text-slate-500">Ubah tegangan mV untuk menguji rumus konversi pH/TDS dan deteksi kabel lepas.</p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="applyQuickScenario('normal')" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 text-xs font-semibold">Normal (pH 6.05 / 1100 ppm)</button>
+                        <button onclick="applyQuickScenario('tds_low')" class="px-2.5 py-1.5 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200 text-xs font-semibold">TDS Rendah (&lt;1050)</button>
+                        <button onclick="applyQuickScenario('ph_high')" class="px-2.5 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-xs font-semibold">pH Tinggi (6.80)</button>
+                        <button onclick="applyQuickScenario('ph_disconnect')" class="px-2.5 py-1.5 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200 text-xs font-semibold">pH Lepas (0 mV)</button>
+                        <button onclick="applyQuickScenario('tds_disconnect')" class="px-2.5 py-1.5 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200 text-xs font-semibold">TDS Lepas (10 mV)</button>
+                    </div>
+
+                    <div class="space-y-4 pt-2">
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-bold">Sensor pH (GPIO34)</span>
+                                <span id="sim-ph-mv-txt" class="font-mono font-bold text-emerald-600">1262 mV</span>
+                            </div>
+                            <input type="range" id="sim-ph-mv" min="0" max="3300" step="5" value="1262" oninput="onSimSliderInput()" class="w-full accent-emerald-600">
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-bold">Sensor TDS (GPIO35)</span>
+                                <span id="sim-tds-mv-txt" class="font-mono font-bold text-sky-600">1495 mV</span>
+                            </div>
+                            <input type="range" id="sim-tds-mv" min="0" max="2600" step="5" value="1495" oninput="onSimSliderInput()" class="w-full accent-sky-600">
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-bold">Suhu Air DS18B20 (GPIO25)</span>
+                                <span id="sim-tw-txt" class="font-mono font-bold text-amber-600">28.5 °C</span>
+                            </div>
+                            <input type="range" id="sim-tw" min="18" max="38" step="0.5" value="28.5" oninput="onSimSliderInput()" class="w-full accent-amber-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Serial Monitor Calibration Console -->
+                <div class="lg:col-span-6 bg-slate-900 rounded-2xl p-5 text-slate-200 border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
+                                Serial Monitor Kalibrasi (115200 baud)
+                            </h3>
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Flash NVS Ready</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 mb-3">
+                            <button onclick="runSerialCmd('cal7')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-mono text-xs">cal7</button>
+                            <button onclick="runSerialCmd('cal4')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-mono text-xs">cal4</button>
+                            <button onclick="runSerialCmd('caltds 707')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 font-mono text-xs">caltds 707</button>
+                            <button onclick="runSerialCmd('caltds 1000')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 font-mono text-xs">caltds 1000</button>
+                            <button onclick="runSerialCmd('show')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-mono text-xs">show</button>
+                            <button onclick="runSerialCmd('reset')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-400 font-mono text-xs">reset</button>
+                        </div>
+                        <div class="flex gap-2 mb-3">
+                            <input type="text" id="serial-cmd-input" placeholder="Ketik cal7, cal4, caltds 1000, show, reset..." onkeydown="if(event.key==='Enter') submitSerialCmd()" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-emerald-300 focus:outline-none">
+                            <button onclick="submitSerialCmd()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Kirim</button>
+                        </div>
+                    </div>
+                    <div id="serial-console-log" class="bg-slate-950 rounded-xl p-3 font-mono text-[11px] text-slate-300 h-56 overflow-y-auto space-y-1 border border-slate-800">
+                        <div class="text-slate-500">&gt; Siap. Perintah: cal7 | cal4 | caltds &lt;ppm&gt; | show | reset</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: FIRMWARE GENERATOR & 24/7 HOSTING GUIDE ==================== -->
+        <section id="tab-firmware" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 w-full flex-1">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Step-by-Step 24/7 Architecture Guide -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <h2 class="text-base font-bold flex items-center gap-2">
+                        <i data-lucide="globe" class="w-5 h-5 text-blue-600"></i>
+                        Cara Online 24/7 Tanpa PC/HP Menyala
+                    </h2>
+                    <ol class="space-y-3 text-xs text-slate-600 dark:text-slate-300 list-decimal pl-4">
+                        <li>
+                            <strong>Daftar ThingsBoard Cloud (Gratis 24/7):</strong> Buka <code class="text-blue-600">thingsboard.cloud</code>, buat device bernama <code>Farm ESP32</code>, lalu salin <strong>Access Token</strong> dan <strong>Device ID</strong>.
+                        </li>
+                        <li>
+                            <strong>Upload Firmware ESP32 #2 (Gateway):</strong> Isi kredensial Wi-Fi &amp; Token di panel kanan, unduh file <code>penerima_cloud.ino</code>, lalu upload ke ESP32 #2. Selama ESP32 dicolok adaptor &amp; Wi-Fi aktif, data akan masuk ke Cloud 24 jam nonstop.
+                        </li>
+                        <li>
+                            <strong>Hosting Web Ini di Vercel / GitHub Pages:</strong> Upload file <code>index.html</code> ini ke repository GitHub Anda, lalu hubungkan ke <strong>Vercel</strong> atau aktifkan <strong>GitHub Pages</strong>.
+                        </li>
+                        <li>
+                            <strong>Buka dari HP Kapan Saja:</strong> Klik tombol <strong>Cloud Setup (24/7)</strong> di atas, masukkan Email, Password ThingsBoard Cloud, dan Device ID. Web akan otomatis menarik data terbaru &amp; grafik riwayat saat HP Anda mati!
+                        </li>
+                    </ol>
+                </div>
+
+                <!-- Right: Ready-to-Flash ESP32 #2 Cloud Gateway Firmware Generator -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold">Generator Firmware ESP32 #2 (`penerima_cloud.ino`)</h3>
+                            <p class="text-xs text-slate-500">Otomatis mengaktifkan <code>#define USE_THINGSBOARD 1</code> dengan kredensial Anda</p>
+                        </div>
+                        <button onclick="downloadGeneratedFirmware()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <i data-lucide="download" class="w-4 h-4"></i> Unduh .INO
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <label class="block font-semibold mb-1">Wi-Fi SSID Kebun</label>
+                            <input type="text" id="fw-ssid" value="RereFarm_WiFi" oninput="updateFirmwarePreview()" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Wi-Fi Password</label>
+                            <input type="text" id="fw-pass" value="rerefarm2026" oninput="updateFirmwarePreview()" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">MQTT Host Cloud</label>
+                            <input type="text" id="fw-mqtt-host" value="mqtt.thingsboard.cloud" oninput="updateFirmwarePreview()" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono">
+                        </div>
+                    </div>
+
+                    <div class="text-xs">
+                        <label class="block font-semibold mb-1">ThingsBoard Device Access Token (`MQTT_TOKEN`)</label>
+                        <input type="text" id="fw-mqtt-token" placeholder="Tempel Access Token dari ThingsBoard Cloud..." oninput="updateFirmwarePreview()" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono">
+                    </div>
+
+                    <pre id="firmware-code-preview" class="bg-slate-950 text-emerald-300 p-3.5 rounded-xl font-mono text-[11px] overflow-x-auto max-h-60 border border-slate-800"></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: DUPL 18 TEST CASES VALIDATOR ==================== -->
+        <section id="tab-dupl" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4 w-full flex-1">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <h2 class="text-base font-bold">Checklist Pengujian Silang DUPL (Kelompok 15 &amp; Kelompok 16)</h2>
+                        <p class="text-xs text-slate-500">Progres Verifikasi: <strong id="dupl-summary-text" class="text-indigo-600 dark:text-indigo-400">0 / 18 Pass (0%)</strong></p>
+                    </div>
+                    <button onclick="resetDuplChecks()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50">Reset Checklist</button>
+                </div>
+                <div id="dupl-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== MODAL: THINGSBOARD CLOUD 24/7 AUTO-LOGIN CONNECTOR ==================== -->
+    <div id="cloud-modal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                        <i data-lucide="cloud-cog" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold">Koneksi ThingsBoard Cloud 24/7 (Auto-Login)</h3>
+                        <p class="text-xs text-slate-500">Otomatis login &amp; menyegarkan token JWT agar web bisa dibuka kapan saja</p>
+                    </div>
+                </div>
+                <button onclick="closeCloudModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold mb-1">Mode Sumber Data</label>
+                    <select id="cfg-mode" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold">
+                        <option value="simulation">Mode Simulator Interaktif (Demo / Uji DUPL)</option>
+                        <option value="cloud">Live ThingsBoard Cloud 24/7 (Auto-Login API)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-1">URL Server ThingsBoard</label>
+                    <input type="text" id="cfg-host" value="https://thingsboard.cloud" placeholder="https://thingsboard.cloud atau http://192.168.100.58:8080" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold mb-1">Email Akun ThingsBoard</label>
+                        <input type="email" id="cfg-tb-email" placeholder="email_anda@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Password ThingsBoard</label>
+                        <input type="password" id="cfg-tb-pass" placeholder="••••••••" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-1">Device ID (`Farm ESP32` UUID)</label>
+                    <input type="text" id="cfg-device-id" placeholder="828a4b10-e57d-11f1-b417-49748c29ab40" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono">
+                </div>
+
+                <div id="cloud-conn-status" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <button onclick="closeCloudModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Tutup</button>
+                <button onclick="connectThingsBoardCloud()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="plug-zap" class="w-4 h-4"></i>
+                    Hubungkan &amp; Tarik Data Cloud
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const STORAGE_KEYS = {
+            SESSION: 'ecohydro_session_v2',
+            CLOUD: 'ecohydro_cloud_cfg_v2',
+            CAL: 'ecohydro_cal_v2',
+            DUPL: 'ecohydro_dupl_v2',
+            THEME: 'ecohydro_theme_v2'
+        };
+
+        const DUPL_CASES = [
+            { id: 'TC-01', func: 'F-01', title: 'Login Dashboard dengan kredensial valid' },
+            { id: 'TC-02', func: 'F-01', title: 'Login Dashboard dengan password salah' },
+            { id: 'TC-03', func: 'F-02 & F-03', title: 'Pembacaan sensor pH & TDS kondisi normal' },
+            { id: 'TC-04', func: 'F-02 & F-03', title: 'Deteksi kabel sensor pH terlepas (Fault)' },
+            { id: 'TC-05', func: 'F-02 & F-03', title: 'Deteksi kabel sensor TDS terlepas (Fault)' },
+            { id: 'TC-06', func: 'F-03', title: 'Tampilan LCD 16x2 saat Wi-Fi terputus (--)' },
+            { id: 'TC-07', func: 'F-04', title: 'Kalibrasi sensor pH 2 titik (cal7 & cal4)' },
+            { id: 'TC-08', func: 'F-04', title: 'Kalibrasi sensor TDS (caltds <ppm>)' },
+            { id: 'TC-09', func: 'F-04', title: 'Penolakan kalibrasi saat probe di luar larutan' },
+            { id: 'TC-10', func: 'F-05', title: 'Dosing otomatis nutrisi saat TDS < 1050 ppm' },
+            { id: 'TC-11', func: 'F-05', title: 'Dosing otomatis pH-Down saat pH > 6.5' },
+            { id: 'TC-12', func: 'F-05', title: 'Pemblokiran dosing otomatis saat sensor fault' },
+            { id: 'TC-13', func: 'F-06', title: 'Perubahan preset ambang batas target' },
+            { id: 'TC-14', func: 'F-07', title: 'Operasi sistem mandiri saat internet mati (Offline-First)' },
+            { id: 'TC-15', func: 'F-08', title: 'Pembaruan grafik telemetri real-time saat Online' },
+            { id: 'TC-16', func: 'F-07 & F-09', title: 'Sinkronisasi otomatis data saat koneksi pulih' },
+            { id: 'TC-17', func: 'F-10', title: 'Notifikasi alarm saat parameter melewati batas' },
+            { id: 'TC-18', func: 'F-10', title: 'Pencatatan riwayat aktivitas dosing' }
+        ];
+
+        const state = {
+            user: null,
+            mode: 'simulation', // 'simulation' | 'cloud'
+            gwWifi: 'online',   // 'online' | 'offline'
+            timeframe: 'live',  // 'live' | '1h' | '6h' | '24h'
+
+            // ThingsBoard Cloud Auto-Login Credentials
+            tb: {
+                host: 'https://thingsboard.cloud',
+                email: '',
+                pass: '',
+                deviceId: '',
+                jwtToken: '',
+                jwtFetchedAt: 0
+            },
+
+            // Sensor Values
+            phMv: 1262,
+            tdsMv: 1495,
+            ph: 6.05,
+            tds: 1100,
+            waterTemp: 28.5,
+            airTemp: 31.2,
+            airHum: 71,
+            phFault: false,
+            tdsFault: false,
+
+            // Calibration
+            ph7Mv: 1161.0,
+            ph4Mv: 1480.0,
+            kTds: 1.0,
+
+            // Targets & Guardrails
+            targets: { phMin: 5.5, phMax: 6.5, tdsMin: 1050, tdsMax: 1200 },
+            dosesPerHour: 0,
+            cooldownSec: 0,
+            activeDose: null,
+
+            // LoRa Radio & Queues
+            rxN: 142,
+            rssi: -68,
+            snr: 9.5,
+            rxAge: 2,
+            loraAlive: true,
+            lcdSlide: 0,
+            flashQueue: [],
+            packetLogs: [],
+            dosingLogs: [],
+            alarms: [],
+            duplChecks: {}
+        };
+
+        // ==================== INIT & SESSION PERSISTENCE ====================
+        function bootstrap() {
+            // Theme
+            if (localStorage.getItem(STORAGE_KEYS.THEME) === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+
+            // Saved Calibration
+            try {
+                const cal = JSON.parse(localStorage.getItem(STORAGE_KEYS.CAL) || 'null');
+                if (cal) {
+                    state.ph7Mv = cal.ph7Mv ?? 1161.0;
+                    state.ph4Mv = cal.ph4Mv ?? 1480.0;
+                    state.kTds = cal.kTds ?? 1.0;
+                }
+                const dupl = JSON.parse(localStorage.getItem(STORAGE_KEYS.DUPL) || '{}');
+                state.duplChecks = dupl;
+
+                const cloudCfg = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLOUD) || 'null');
+                if (cloudCfg) {
+                    Object.assign(state.tb, cloudCfg);
+                    document.getElementById('cfg-host').value = state.tb.host || 'https://thingsboard.cloud';
+                    document.getElementById('cfg-tb-email').value = state.tb.email || '';
+                    document.getElementById('cfg-tb-pass').value = state.tb.pass || '';
+                    document.getElementById('cfg-device-id').value = state.tb.deviceId || '';
+                    if (cloudCfg.activeMode === 'cloud' && state.tb.email && state.tb.deviceId) {
+                        state.mode = 'cloud';
+                        document.getElementById('cfg-mode').value = 'cloud';
+                    }
+                }
+
+                // Auto-restore Login Session so user stays signed in on phone/PC
+                const savedUser = localStorage.getItem(STORAGE_KEYS.SESSION);
+                if (savedUser) {
+                    enterApp(savedUser, false);
+                }
+            } catch (e) {}
+
+            renderDuplGrid();
+            updateFirmwarePreview();
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+        }
+
+        // ==================== LOGIN & LOGOUT (F-01) ====================
+        function fillDemoLogin(valid) {
+            document.getElementById('login-email').value = 'tenant@thingsboard.org';
+            document.getElementById('login-password').value = valid ? 'rerefarm15' : 'salah123';
+            document.getElementById('login-error-box').classList.add('hidden');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const pass = document.getElementById('login-password').value;
+            const validUsers = {
+                'tenant@thingsboard.org': ['rerefarm15', 'tenant', 'admin123'],
+                'admin@rerefarm.id': ['rerefarm15']
+            };
+
+            if (!validUsers[email] || !validUsers[email].includes(pass)) {
+                document.getElementById('login-error-box').classList.remove('hidden');
+                showToast('Login Ditolak (TC-02)', 'Password salah atau akun tidak valid.', 'danger');
+                return;
+            }
+
+            localStorage.setItem(STORAGE_KEYS.SESSION, email);
+            enterApp(email, true);
+        }
+
+        function enterApp(email, notify) {
+            state.user = email;
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            if (notify) showToast('Login Berhasil (TC-01)', `Selamat datang, ${email}`, 'success');
+            if (state.mode === 'cloud') {
+                connectThingsBoardCloud(true);
+            } else {
+                recomputePhysics(false);
+            }
+        }
+
+        function handleLogout() {
+            state.user = null;
+            localStorage.removeItem(STORAGE_KEYS.SESSION);
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        function switchTab(tab) {
+            ['overview', 'calibration', 'firmware', 'dupl'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tab) {
+                    btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm flex items-center gap-1.5 shrink-0';
+                } else {
+                    btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 shrink-0';
+                }
+            });
+        }
+
+        // ==================== THINGSBOARD CLOUD 24/7 AUTO-LOGIN & HISTORY FETCH ====================
+        function openCloudModal() { document.getElementById('cloud-modal').classList.remove('hidden'); }
+        function closeCloudModal() { document.getElementById('cloud-modal').classList.add('hidden'); }
+
+        async function obtainJwtToken() {
+            const base = state.tb.host.replace(/\/$/, '');
+            const res = await fetch(`${base}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: state.tb.email, password: state.tb.pass })
+            });
+            if (!res.ok) throw new Error(`Login ThingsBoard Gagal (HTTP ${res.status})`);
+            const data = await res.json();
+            state.tb.jwtToken = data.token;
+            state.tb.jwtFetchedAt = Date.now();
+            return data.token;
+        }
+
+        async function connectThingsBoardCloud(silent = false) {
+            const mode = document.getElementById('cfg-mode').value;
+            const host = document.getElementById('cfg-host').value.trim();
+            const email = document.getElementById('cfg-tb-email').value.trim();
+            const pass = document.getElementById('cfg-tb-pass').value;
+            const deviceId = document.getElementById('cfg-device-id').value.trim();
+            const statusBox = document.getElementById('cloud-conn-status');
+
+            state.mode = mode;
+            state.tb.host = host;
+            state.tb.email = email;
+            state.tb.pass = pass;
+            state.tb.deviceId = deviceId;
+
+            localStorage.setItem(STORAGE_KEYS.CLOUD, JSON.stringify({
+                activeMode: mode, host, email, pass, deviceId
+            }));
+
+            if (mode === 'simulation') {
+                updateModeBadges();
+                if (!silent) {
+                    closeCloudModal();
+                    showToast('Mode Simulator Aktif', 'Menjalankan simulasi Edge ESP32 #1 & #2.', 'info');
+                }
+                return;
+            }
+
+            if (!host || !email || !pass || !deviceId) {
+                statusBox.className = 'p-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs';
+                statusBox.textContent = 'Lengkapi Host URL, Email, Password, dan Device ID ThingsBoard.';
+                statusBox.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                statusBox.className = 'p-3 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs';
+                statusBox.textContent = 'Mengautentikasi ke ThingsBoard Cloud & menarik riwayat data...';
+                statusBox.classList.remove('hidden');
+
+                await obtainJwtToken();
+                await fetchLatestCloudTelemetry();
+                await fetchHistoricalCloudSeries(state.timeframe === 'live' ? '1h' : state.timeframe);
+
+                updateModeBadges();
+                statusBox.className = 'p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs';
+                statusBox.textContent = 'Terhubung ke ThingsBoard Cloud 24/7! Data historis & live berhasil dimuat.';
+                if (!silent) {
+                    setTimeout(() => closeCloudModal(), 900);
+                    showToast('Cloud 24/7 Terhubung', 'Data tersinkronisasi langsung dari server ThingsBoard.', 'success');
+                }
+            } catch (err) {
+                statusBox.className = 'p-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs';
+                statusBox.textContent = `Gagal terhubung: ${err.message}. Pastikan CORS aktif atau kredensial benar.`;
+                statusBox.classList.remove('hidden');
+            }
+        }
+
+        async function fetchLatestCloudTelemetry() {
+            if (state.mode !== 'cloud' || !state.tb.deviceId) return;
+            // Auto-refresh JWT if older than 45 mins
+            if (!state.tb.jwtToken || (Date.now() - state.tb.jwtFetchedAt) > 2700000) {
+                await obtainJwtToken();
+            }
+            const base = state.tb.host.replace(/\/$/, '');
+            const keys = 'ph,tds,water_temp,temp,hum,status,phFault,tdsFault,rx_n,rx_rssi,rx_snr,rx_age_s,lora_alive';
+            const res = await fetch(`${base}/api/plugins/telemetry/DEVICE/${state.tb.deviceId}/values/timeseries?keys=${keys}`, {
+                headers: { 'X-Authorization': `Bearer ${state.tb.jwtToken}` }
+            });
+            if (!res.ok) return;
+            const d = await res.json();
+
+            if (d.ph?.[0]) state.ph = parseFloat(d.ph[0].value);
+            if (d.tds?.[0]) state.tds = Math.round(parseFloat(d.tds[0].value));
+            if (d.water_temp?.[0]) state.waterTemp = parseFloat(d.water_temp[0].value);
+            if (d.temp?.[0]) state.airTemp = parseFloat(d.temp[0].value);
+            if (d.hum?.[0]) state.airHum = Math.round(parseFloat(d.hum[0].value));
+            if (d.phFault?.[0]) state.phFault = (String(d.phFault[0].value) === 'true');
+            if (d.tdsFault?.[0]) state.tdsFault = (String(d.tdsFault[0].value) === 'true');
+            if (d.rx_n?.[0]) state.rxN = parseInt(d.rx_n[0].value, 10);
+            if (d.rx_rssi?.[0]) state.rssi = parseInt(d.rx_rssi[0].value, 10);
+            if (d.rx_snr?.[0]) state.snr = parseFloat(d.rx_snr[0].value);
+            if (d.rx_age_s?.[0]) state.rxAge = parseInt(d.rx_age_s[0].value, 10);
+            if (d.lora_alive?.[0]) state.loraAlive = (String(d.lora_alive[0].value) === 'true');
+
+            document.getElementById('last-sync-time').textContent = new Date().toLocaleTimeString('id-ID');
+            renderDashboard();
+        }
+
+        async function fetchHistoricalCloudSeries(range) {
+            if (state.mode !== 'cloud' || !state.tb.jwtToken) return;
+            const hours = range === '24h' ? 24 : range === '6h' ? 6 : 1;
+            const endTs = Date.now();
+            const startTs = endTs - (hours * 3600 * 1000);
+            const base = state.tb.host.replace(/\/$/, '');
+            const url = `${base}/api/plugins/telemetry/DEVICE/${state.tb.deviceId}/values/timeseries?keys=ph,tds,water_temp,temp&startTs=${startTs}&endTs=${endTs}&limit=60&agg=AVG&interval=${Math.floor((hours * 3600 * 1000) / 30)}`;
+
+            const res = await fetch(url, { headers: { 'X-Authorization': `Bearer ${state.tb.jwtToken}` } });
+            if (!res.ok) return;
+            const data = await res.json();
+            const series = data.ph || data.tds || [];
+            if (series.length === 0) return;
+
+            telemetryChart.data.labels = series.map(pt => new Date(pt.ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
+            telemetryChart.data.datasets[0].data = (data.ph || []).map(pt => +parseFloat(pt.value).toFixed(2));
+            telemetryChart.data.datasets[1].data = (data.tds || []).map(pt => Math.round(parseFloat(pt.value)));
+            telemetryChart.data.datasets[2].data = (data.water_temp || []).map(pt => +parseFloat(pt.value).toFixed(1));
+            telemetryChart.data.datasets[3].data = (data.temp || []).map(pt => +parseFloat(pt.value).toFixed(1));
+            telemetryChart.update();
+            document.getElementById('chart-source-label').textContent = `Sumber: ThingsBoard Cloud (${hours} Jam Terakhir)`;
+        }
+
+        function setChartTimeframe(tf) {
+            state.timeframe = tf;
+            ['live', '1h', '6h', '24h'].forEach(k => {
+                const btn = document.getElementById(`tf-btn-${k}`);
+                btn.className = k === tf
+                    ? 'px-2.5 py-1 rounded-lg font-bold bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-xs'
+                    : 'px-2.5 py-1 rounded-lg font-semibold text-slate-600 dark:text-slate-400';
+            });
+
+            if (state.mode === 'cloud') {
+                fetchHistoricalCloudSeries(tf === 'live' ? '1h' : tf);
+            } else if (tf !== 'live') {
+                // Generate realistic historical curve for demo preview when PC was off
+                const points = tf === '24h' ? 24 : tf === '6h' ? 18 : 12;
+                const now = Date.now();
+                const stepMs = (tf === '24h' ? 3600000 : tf === '6h' ? 1200000 : 300000);
+                telemetryChart.data.labels = [];
+                telemetryChart.data.datasets.forEach(ds => ds.data = []);
+                for (let i = points; i >= 0; i--) {
+                    telemetryChart.data.labels.push(new Date(now - i * stepMs).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
+                    telemetryChart.data.datasets[0].data.push(+(6.0 + Math.sin(i * 0.5) * 0.25).toFixed(2));
+                    telemetryChart.data.datasets[1].data.push(Math.round(1110 + Math.cos(i * 0.4) * 45));
+                    telemetryChart.data.datasets[2].data.push(+(28.2 + Math.sin(i * 0.3) * 0.8).toFixed(1));
+                    telemetryChart.data.datasets[3].data.push(+(31.0 + Math.cos(i * 0.3) * 1.5).toFixed(1));
+                }
+                telemetryChart.update();
+                document.getElementById('chart-source-label').textContent = `Riwayat Simulasi (${tf.toUpperCase()} — Data Tersimpan Saat PC Mati)`;
+            } else {
+                document.getElementById('chart-source-label').textContent = 'Sumber: Live Stream';
+            }
+        }
+
+        function updateModeBadges() {
+            const badge = document.getElementById('connection-mode-badge');
+            if (state.mode === 'cloud') {
+                badge.textContent = 'CLOUD LIVE (THINGSBOARD 24/7)';
+                badge.className = 'px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-700';
+            } else {
+                badge.textContent = 'SIMULATOR / EDGE DEMO';
+                badge.className = 'px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700';
+            }
+        }
+
+        // ==================== SENSOR PHYSICS, DOSING RPC & OFFLINE-FIRST ====================
+        function computePh(mv) {
+            const d = state.ph4Mv - state.ph7Mv;
+            if (Math.abs(d) < 1) return 7.0;
+            return +Math.min(14, Math.max(0, 7.0 + ((4.0 - 7.0) / d) * (mv - state.ph7Mv))).toFixed(2);
+        }
+
+        function computeTds(mv) {
+            if (mv < 50) return 0;
+            const v = mv / 1000.0;
+            const vc = v / (1.0 + 0.02 * (state.waterTemp - 25.0));
+            return Math.max(0, Math.round(((133.42 * vc * vc * vc - 255.86 * vc * vc + 857.39 * vc) * 0.5) * state.kTds));
+        }
+
+        function onSimSliderInput() {
+            state.phMv = parseFloat(document.getElementById('sim-ph-mv').value);
+            state.tdsMv = parseFloat(document.getElementById('sim-tds-mv').value);
+            state.waterTemp = parseFloat(document.getElementById('sim-tw').value);
+            recomputePhysics(true);
+        }
+
+        function applyQuickScenario(sc) {
+            if (sc === 'normal') { state.phMv = 1262; state.tdsMv = 1495; state.waterTemp = 28.5; }
+            if (sc === 'tds_low') { state.phMv = 1262; state.tdsMv = 1260; }
+            if (sc === 'ph_high') { state.phMv = 1182; state.tdsMv = 1495; }
+            if (sc === 'ph_disconnect') { state.phMv = 0; }
+            if (sc === 'tds_disconnect') { state.tdsMv = 10; }
+            document.getElementById('sim-ph-mv').value = state.phMv;
+            document.getElementById('sim-tds-mv').value = state.tdsMv;
+            document.getElementById('sim-tw').value = state.waterTemp;
+            recomputePhysics(true);
+        }
+
+        function recomputePhysics(evalDosing) {
+            state.phFault = (state.phMv < 500 || state.phMv > 3000);
+            state.tdsFault = (state.tdsMv < 50);
+            if (!state.phFault) state.ph = computePh(state.phMv);
+            if (!state.tdsFault) state.tds = computeTds(state.tdsMv);
+
+            if (state.phFault) pushAlarm('CRITICAL', `Sensor pH DISCONNECT (${state.phMv} mV). Dosing dikunci.`);
+            if (state.tdsFault) pushAlarm('CRITICAL', `Sensor TDS DISCONNECT (${state.tdsMv} mV). Periksa kabel.`);
+            if (!state.tdsFault && state.tds > state.targets.tdsMax) pushAlarm('WARNING', `TDS Kritis Tinggi: ${state.tds} ppm (> ${state.targets.tdsMax}).`);
+
+            if (evalDosing && !state.phFault && !state.tdsFault && !state.activeDose && state.cooldownSec === 0 && state.dosesPerHour < 6) {
+                if (state.tds < state.targets.tdsMin) triggerDose('nutrient', false);
+                else if (state.ph > state.targets.phMax) triggerDose('phdown', false);
+                else if (state.ph < state.targets.phMin) triggerDose('phup', false);
+            }
+            renderDashboard();
+        }
+
+        async function triggerDose(type, isManual) {
+            if (state.phFault || state.tdsFault) {
+                showToast('Dosing Diblokir (Fail-Safe)', 'Sensor terlepas! Pompa dikunci.', 'danger');
+                return;
+            }
+            if (state.dosesPerHour >= 6) {
+                showToast('Batas Dosis Tercapai', 'Maksimal 6x dosis per jam.', 'danger');
+                return;
+            }
+
+            state.activeDose = type;
+            state.dosesPerHour++;
+            state.cooldownSec = 300;
+            const dur = type === 'nutrient' ? 3 : 2;
+            const label = type === 'nutrient' ? 'Nutrisi A & B (GPIO18/19)' : type === 'phdown' ? 'pH-Down (GPIO16)' : 'pH-Up (GPIO17)';
+
+            // Send real RPC downlink if connected to ThingsBoard Cloud
+            if (state.mode === 'cloud' && state.tb.jwtToken && state.tb.deviceId) {
+                try {
+                    const base = state.tb.host.replace(/\/$/, '');
+                    await fetch(`${base}/api/rpc/oneway/${state.tb.deviceId}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-Authorization': `Bearer ${state.tb.jwtToken}` },
+                        body: JSON.stringify({ method: 'dosePump', params: { channel: type, durationMs: dur * 1000 } })
+                    });
+                } catch (e) {}
+            } else {
+                if (type === 'nutrient') { state.tdsMv = Math.min(2400, state.tdsMv + 220); state.tds = computeTds(state.tdsMv); }
+                if (type === 'phdown') { state.phMv = Math.min(2800, state.phMv + 75); state.ph = computePh(state.phMv); }
+                if (type === 'phup') { state.phMv = Math.max(600, state.phMv - 75); state.ph = computePh(state.phMv); }
+            }
+
+            state.dosingLogs.unshift({
+                time: new Date().toLocaleTimeString('id-ID'),
+                pump: label,
+                trigger: isManual ? 'Manual RPC' : 'Auto Edge',
+                synced: state.gwWifi === 'online'
+            });
+            renderDosingTable();
+            showToast('Pompa Dosing Aktif', `${label} menyala ${dur} detik.`, 'success');
+            renderDashboard();
+
+            setTimeout(() => { state.activeDose = null; renderDashboard(); }, dur * 1000);
+        }
+
+        function resetSafetyCounters() {
+            state.cooldownSec = 0;
+            state.dosesPerHour = 0;
+            showToast('Jeda Direset', 'Cooldown 5 menit & kuota dosis direset.', 'info');
+            renderDashboard();
+        }
+
+        async function pushThresholdPresets() {
+            const phMin = parseFloat(document.getElementById('inp-ph-min').value);
+            const phMax = parseFloat(document.getElementById('inp-ph-max').value);
+            const tdsMin = parseFloat(document.getElementById('inp-tds-min').value);
+            const tdsMax = parseFloat(document.getElementById('inp-tds-max').value);
+            if (phMin >= phMax || tdsMin >= tdsMax) {
+                showToast('Input Tidak Valid', 'Nilai Min harus lebih kecil dari Max.', 'danger');
+                return;
+            }
+            state.targets = { phMin, phMax, tdsMin, tdsMax };
+            document.getElementById('lbl-target-ph').textContent = `${phMin}–${phMax}`;
+            document.getElementById('lbl-target-tds').textContent = `${tdsMin}–${tdsMax}`;
+
+            if (state.mode === 'cloud' && state.tb.jwtToken && state.tb.deviceId) {
+                try {
+                    const base = state.tb.host.replace(/\/$/, '');
+                    await fetch(`${base}/api/plugins/telemetry/DEVICE/${state.tb.deviceId}/SHARED_SCOPE`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-Authorization': `Bearer ${state.tb.jwtToken}` },
+                        body: JSON.stringify({ ph_min: phMin, ph_max: phMax, tds_min: tdsMin, tds_max: tdsMax })
+                    });
+                } catch (e) {}
+            }
+            showToast('Preset Disimpan', `Target baru: pH ${phMin}–${phMax} | TDS ${tdsMin}–${tdsMax} ppm.`, 'success');
+            recomputePhysics(true);
+        }
+
+        function setGatewayWifi(status) {
+            const prev = state.gwWifi;
+            state.gwWifi = status;
+            const onlineBtn = document.getElementById('btn-gw-online');
+            const offlineBtn = document.getElementById('btn-gw-offline');
+            const banner = document.getElementById('arch-banner');
+
+            if (status === 'online') {
+                onlineBtn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm transition';
+                offlineBtn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition';
+                banner.className = 'bg-emerald-600 text-white transition-colors';
+
+                if (prev === 'offline' && state.flashQueue.length > 0) {
+                    const n = state.flashQueue.length;
+                    state.flashQueue.forEach(p => p.synced = true);
+                    state.flashQueue = [];
+                    state.dosingLogs.forEach(d => d.synced = true);
+                    renderPacketTable();
+                    renderDosingTable();
+                    showToast('Sinkronisasi Pulih (TC-16)', `${n} log Flash Lokal berhasil diunggah ke Cloud.`, 'success');
+                }
+            } else {
+                offlineBtn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-white shadow-sm transition';
+                onlineBtn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition';
+                banner.className = 'bg-amber-600 text-white transition-colors';
+                showToast('Gateway Offline (TC-14)', 'Sistem berjalan mandiri (Offline-First), data ditahan di Flash.', 'warning');
+            }
+            renderDashboard();
+        }
+
+        // ==================== SERIAL CALIBRATION CONSOLE (F-04) ====================
+        function submitSerialCmd() {
+            const inp = document.getElementById('serial-cmd-input');
+            const cmd = inp.value.trim();
+            if (!cmd) return;
+            inp.value = '';
+            runSerialCmd(cmd);
+        }
+
+        function runSerialCmd(cmd) {
+            logSerial(cmd, 'text-white font-bold');
+            if (cmd === 'cal7' || cmd === 'cal4') {
+                if (state.phMv < 500 || state.phMv > 3000) {
+                    logSerial(`Gagal: tegangan pH ${state.phMv} mV di luar batas 500-3000 mV (probe lepas?)`, 'text-rose-400');
+                    return;
+                }
+                const old7 = state.ph7Mv, old4 = state.ph4Mv;
+                if (cmd === 'cal7') state.ph7Mv = state.phMv; else state.ph4Mv = state.phMv;
+                const delta = Math.abs(state.ph4Mv - state.ph7Mv);
+                if (delta < 150 || delta > 900) {
+                    state.ph7Mv = old7; state.ph4Mv = old4;
+                    logSerial(`Gagal: selisih pH4-pH7 = ${delta} mV (harus 150-900 mV).`, 'text-rose-400');
+                    return;
+                }
+                localStorage.setItem(STORAGE_KEYS.CAL, JSON.stringify({ ph7Mv: state.ph7Mv, ph4Mv: state.ph4Mv, kTds: state.kTds }));
+                recomputePhysics(false);
+                logSerial(`${cmd} tersimpan di Flash: ${state.phMv} mV`, 'text-emerald-400');
+            } else if (cmd.startsWith('caltds')) {
+                const target = parseFloat(cmd.substring(6));
+                if (!target || state.tdsMv < 50) {
+                    logSerial('Gagal: tegangan TDS < 50 mV atau format salah.', 'text-rose-400');
+                    return;
+                }
+                const oldK = state.kTds;
+                state.kTds = 1.0;
+                const k = target / Math.max(1, computeTds(state.tdsMv));
+                if (k < 0.3 || k > 3.0) {
+                    state.kTds = oldK;
+                    logSerial(`Gagal: faktor ${k.toFixed(3)} di luar rentang 0.3-3.0.`, 'text-rose-400');
+                    return;
+                }
+                state.kTds = +k.toFixed(3);
+                localStorage.setItem(STORAGE_KEYS.CAL, JSON.stringify({ ph7Mv: state.ph7Mv, ph4Mv: state.ph4Mv, kTds: state.kTds }));
+                recomputePhysics(false);
+                logSerial(`kTDS tersimpan di Flash: ${state.kTds}`, 'text-sky-400');
+            } else if (cmd === 'show') {
+                logSerial(`ph7=${state.ph7Mv} mV | ph4=${state.ph4Mv} mV | kTDS=${state.kTds}`, 'text-amber-300');
+            } else if (cmd === 'reset') {
+                state.ph7Mv = 1161.0; state.ph4Mv = 1480.0; state.kTds = 1.0;
+                localStorage.removeItem(STORAGE_KEYS.CAL);
+                recomputePhysics(false);
+                logSerial('Kalibrasi direset ke default pabrik.', 'text-rose-400');
+            }
+        }
+
+        function logSerial(txt, cls) {
+            const box = document.getElementById('serial-console-log');
+            const d = document.createElement('div');
+            d.className = cls;
+            d.textContent = `> ${txt}`;
+            box.appendChild(d);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // ==================== FIRMWARE GENERATOR (penerima_cloud.ino) ====================
+        function updateFirmwarePreview() {
+            const ssid = document.getElementById('fw-ssid').value || 'ISI_SSID';
+            const pass = document.getElementById('fw-pass').value || 'ISI_PASSWORD';
+            const host = document.getElementById('fw-mqtt-host').value || 'mqtt.thingsboard.cloud';
+            const token = document.getElementById('fw-mqtt-token').value || 'ISI_ACCESS_TOKEN';
+
+            const code = `/* Rere Farm - ESP32 #2: Gateway LoRa 433MHz -> ThingsBoard Cloud 24/7 */
+#include <Arduino.h>
+#include <SPI.h>
+#include <LoRa.h>
+#include <WiFi.h>
+#include <PubSubClient.h>
+
+#define USE_THINGSBOARD  1
+#define WIFI_SSID        "${ssid}"
+#define WIFI_PASS        "${pass}"
+#define MQTT_HOST        "${host}"
+#define MQTT_PORT        1883
+#define MQTT_TOKEN       "${token}"
+
+#define LORA_SCK 14
+#define LORA_MISO 32
+#define LORA_MOSI 13
+#define LORA_CS 5
+#define LORA_RST 26
+#define LORA_DIO0 4
+#define LORA_FREQ 433E6
+
+WiFiClient wifiClient;
+PubSubClient mqtt(wifiClient);
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  mqtt.setServer(MQTT_HOST, MQTT_PORT);
+  SPI.begin(LORA_SCK, LORA_MISO, LORA_MOSI, LORA_CS);
+  LoRa.setPins(LORA_CS, LORA_RST, LORA_DIO0);
+  LoRa.begin(LORA_FREQ);
+  LoRa.setSpreadingFactor(7);
+  LoRa.setSyncWord(0xF3);
+  LoRa.enableCrc();
+}
+
+void loop() {
+  if (WiFi.status() == WL_CONNECTED && !mqtt.connected()) {
+    mqtt.connect("rere-farm-gw", MQTT_TOKEN, "");
+  }
+  mqtt.loop();
+  int sz = LoRa.parsePacket();
+  if (sz) {
+    String msg = "";
+    while (LoRa.available()) msg += (char)LoRa.read();
+    if (mqtt.connected()) mqtt.publish("v1/devices/me/telemetry", msg.c_str());
+  }
+}`;
+            document.getElementById('firmware-code-preview').textContent = code;
+        }
+
+        function downloadGeneratedFirmware() {
+            const code = document.getElementById('firmware-code-preview').textContent;
+            const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'penerima_cloud.ino';
+            a.click();
+            showToast('Firmware Diunduh', 'File penerima_cloud.ino siap di-upload ke ESP32 #2.', 'success');
+        }
+
+        // ==================== CHART & RENDERERS ====================
+        const telemetryChart = new Chart(document.getElementById('telemetryChart').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'pH', data: [], borderColor: '#10b981', borderWidth: 2.5, tension: 0.35, yAxisID: 'y', pointRadius: 2 },
+                    { label: 'TDS', data: [], borderColor: '#f43f5e', borderWidth: 2.5, tension: 0.35, yAxisID: 'y1', pointRadius: 2 },
+                    { label: 'T. Air', data: [], borderColor: '#0ea5e9', borderDash: [4, 4], borderWidth: 2, tension: 0.35, yAxisID: 'y', pointRadius: 2 },
+                    { label: 'T. Udara', data: [], borderColor: '#f59e0b', borderWidth: 2, tension: 0.35, yAxisID: 'y', pointRadius: 2 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { family: 'JetBrains Mono', size: 10 } } },
+                    y: { position: 'left', suggestedMin: 4, suggestedMax: 35, ticks: { font: { family: 'JetBrains Mono', size: 10 } } },
+                    y1: { position: 'right', suggestedMin: 700, suggestedMax: 1400, grid: { drawOnChartArea: false }, ticks: { font: { family: 'JetBrains Mono', size: 10 }, color: '#f43f5e' } }
+                }
+            }
+        });
+
+        function getStatusText() {
+            if (state.phFault && state.tdsFault) return 'Sensor lepas';
+            if (state.phFault) return 'Cek kabel pH';
+            if (state.tdsFault) return 'Cek kabel TDS';
+            if (state.activeDose === 'nutrient') return 'Dosis Nutrisi';
+            if (state.activeDose === 'phdown') return 'Dosis pH-';
+            if (state.activeDose === 'phup') return 'Dosis pH+';
+            if (state.dosesPerHour >= 6) return 'Batas dosis!';
+            if (state.cooldownSec > 0) return 'Tunggu campur';
+            if (state.tds < state.targets.tdsMin) return 'TDS rendah';
+            if (state.tds > state.targets.tdsMax) return 'TDS tinggi';
+            if (state.ph < state.targets.phMin) return 'pH rendah';
+            if (state.ph > state.targets.phMax) return 'pH tinggi';
+            return 'Normal';
+        }
+
+        function nextLcdSlide() {
+            state.lcdSlide = (state.lcdSlide + 1) % 4;
+            renderLcd();
+        }
+
+        function renderLcd() {
+            const l1 = document.getElementById('lcd-line-1');
+            const l2 = document.getElementById('lcd-line-2');
+            const iot = state.gwWifi === 'online' ? 'ON' : '--';
+            if (state.phFault || state.tdsFault) {
+                document.getElementById('lcd-slide-badge').textContent = 'FAULT';
+                l1.textContent = 'CEK KABEL!      ';
+                l2.textContent = (state.phFault ? 'Cek kabel pH    ' : 'Cek kabel TDS   ');
+                return;
+            }
+            document.getElementById('lcd-slide-badge').textContent = `Slide ${state.lcdSlide + 1}/4`;
+            const st = getStatusText();
+            if (state.lcdSlide === 0) {
+                l1.textContent = 'Status:         ';
+                l2.textContent = `${st.padEnd(14, ' ').slice(0, 14)}${iot}`;
+            } else if (state.lcdSlide === 1) {
+                l1.textContent = `pH:${state.ph.toFixed(2)} TDS:${String(state.tds).padStart(4, ' ')}`;
+                l2.textContent = 'pH & TDS ppm    ';
+            } else if (state.lcdSlide === 2) {
+                l1.textContent = 'Suhu Udara      ';
+                l2.textContent = `T=${state.airTemp.toFixed(1)}C H=${state.airHum}%   `.slice(0, 16);
+            } else {
+                l1.textContent = 'Suhu air        ';
+                l2.textContent = `${state.waterTemp.toFixed(1)} C          `.slice(0, 16);
+            }
+        }
+
+        function renderDashboard() {
+            const st = getStatusText();
+            const isCrit = state.phFault || state.tdsFault || st === 'TDS tinggi' || st === 'Batas dosis!';
+
+            document.getElementById('val-ph').textContent = state.phFault ? 'ERR' : state.ph.toFixed(2);
+            document.getElementById('val-ph-mv').textContent = `${state.phMv} mV`;
+            document.getElementById('val-tds').textContent = state.tdsFault ? 'ERR' : state.tds;
+            document.getElementById('val-tds-mv').textContent = `${state.tdsMv} mV`;
+            document.getElementById('val-tw').textContent = state.waterTemp.toFixed(1);
+            document.getElementById('val-temp').textContent = state.airTemp.toFixed(1);
+            document.getElementById('val-hum').textContent = state.airHum;
+
+            document.getElementById('val-rssi').textContent = state.rssi;
+            document.getElementById('val-snr').textContent = state.snr;
+            document.getElementById('val-rx-n').textContent = `#${state.rxN}`;
+            document.getElementById('val-rx-age').textContent = `${state.rxAge}s`;
+            document.getElementById('top-lora-rssi').textContent = `${state.rssi} dBm`;
+            document.getElementById('top-lora-snr').textContent = `SNR ${state.snr}`;
+            document.getElementById('top-lora-age').textContent = `Age ${state.rxAge}s`;
+
+            document.getElementById('status-text').textContent = st;
+            document.getElementById('status-text').className = isCrit ? 'text-xl font-extrabold text-rose-600' : st === 'Normal' ? 'text-xl font-extrabold text-emerald-600' : 'text-xl font-extrabold text-amber-600';
+            document.getElementById('led-green').className = (!isCrit && st === 'Normal') ? 'w-3.5 h-3.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]' : 'w-3.5 h-3.5 rounded-full bg-slate-700';
+            document.getElementById('led-red').className = isCrit ? 'w-3.5 h-3.5 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] animate-pulse' : 'w-3.5 h-3.5 rounded-full bg-slate-700';
+
+            document.getElementById('doses-hour-val').textContent = state.dosesPerHour;
+            document.getElementById('cooldown-label').textContent = state.cooldownSec > 0 ? `Tunggu Campur: ${Math.floor(state.cooldownSec / 60)}m ${state.cooldownSec % 60}s` : 'Siap Dosing (0s)';
+            document.getElementById('flash-queue-badge').textContent = state.flashQueue.length;
+
+            document.getElementById('sim-ph-mv-txt').textContent = `${state.phMv} mV`;
+            document.getElementById('sim-tds-mv-txt').textContent = `${state.tdsMv} mV`;
+            document.getElementById('sim-tw-txt').textContent = `${state.waterTemp.toFixed(1)} °C`;
+
+            // Relays
+            const setRelay = (k, on) => {
+                document.getElementById(`relay-tag-${k}`).textContent = on ? 'ON' : 'OFF';
+                document.getElementById(`relay-tag-${k}`).className = on ? 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-600 text-white animate-pulse' : 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-700';
+            };
+            setRelay('nuta', state.activeDose === 'nutrient');
+            setRelay('nutb', state.activeDose === 'nutrient');
+            setRelay('phdown', state.activeDose === 'phdown');
+            setRelay('phup', state.activeDose === 'phup');
+
+            renderLcd();
+        }
+
+        function pushAlarm(sev, msg) {
+            if (state.alarms[0]?.msg === msg) return;
+            state.alarms.unshift({ time: new Date().toLocaleTimeString('id-ID'), sev, msg });
+            const box = document.getElementById('alarm-container');
+            box.innerHTML = state.alarms.slice(0, 6).map(a => `
+                <div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs flex justify-between gap-2">
+                    <span>${a.msg}</span>
+                    <span class="font-mono text-[10px] shrink-0">${a.time}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderDosingTable() {
+            const tb = document.getElementById('dosing-table-body');
+            tb.innerHTML = state.dosingLogs.map(d => `
+                <tr>
+                    <td class="py-2 px-3">${d.time}</td>
+                    <td class="py-2 px-3 font-semibold">${d.pump}</td>
+                    <td class="py-2 px-3 font-sans">${d.trigger}</td>
+                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-sans font-bold ${d.synced ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${d.synced ? 'SYNCED' : 'PENDING'}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPacketTable() {
+            const tb = document.getElementById('packet-table-body');
+            tb.innerHTML = state.packetLogs.slice(0, 15).map(p => `
+                <tr>
+                    <td class="py-2 px-3 whitespace-nowrap">${p.time}</td>
+                    <td class="py-2 px-3 truncate max-w-xs" title='${p.json}'>${p.json}</td>
+                    <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-sans font-bold ${p.synced ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${p.synced ? 'SYNCED' : 'PENDING_SYNC'}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function exportLogsCsv() {
+            const rows = ['Waktu,Pompa,Pemicu,Status_Sync', ...state.dosingLogs.map(d => `${d.time},"${d.pump}","${d.trigger}",${d.synced ? 'SYNCED' : 'PENDING'}`)];
+            const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `ecohydro_rerefarm_logs_${Date.now()}.csv`;
+            a.click();
+        }
+
+        function renderDuplGrid() {
+            const passed = Object.values(state.duplChecks).filter(Boolean).length;
+            const pct = Math.round((passed / DUPL_CASES.length) * 100);
+            document.getElementById('tab-dupl-count').textContent = `${passed}/18`;
+            document.getElementById('dupl-summary-text').textContent = `${passed} / 18 Pass (${pct}%)`;
+
+            document.getElementById('dupl-grid').innerHTML = DUPL_CASES.map(tc => {
+                const ok = Boolean(state.duplChecks[tc.id]);
+                return `
+                    <label class="flex items-center gap-3 p-3 rounded-xl border ${ok ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700' : 'border-slate-200 dark:border-slate-800'} cursor-pointer">
+                        <input type="checkbox" ${ok ? 'checked' : ''} onchange="toggleDupl('${tc.id}')" class="w-4 h-4 accent-emerald-600">
+                        <div class="text-xs flex-1">
+                            <div class="font-bold">${tc.id} • ${tc.title}</div>
+                            <div class="text-[10px] font-mono text-slate-400">${tc.func}</div>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        function toggleDupl(id) {
+            state.duplChecks[id] = !state.duplChecks[id];
+            localStorage.setItem(STORAGE_KEYS.DUPL, JSON.stringify(state.duplChecks));
+            renderDuplGrid();
+        }
+
+        function resetDuplChecks() {
+            state.duplChecks = {};
+            localStorage.removeItem(STORAGE_KEYS.DUPL);
+            renderDuplGrid();
+        }
+
+        function showToast(title, msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const bg = type === 'danger' ? 'bg-rose-950 border-rose-700' : type === 'warning' ? 'bg-amber-950 border-amber-700' : 'bg-emerald-950 border-emerald-700';
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto p-3 rounded-xl border text-white shadow-xl text-xs ${bg}`;
+            el.innerHTML = `<div class="font-bold">${title}</div><div class="opacity-90 mt-0.5">${msg}</div>`;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        // ==================== BACKGROUND LOOPS ====================
+        bootstrap();
+
+        setInterval(() => {
+            if (!state.user) return;
+            if (state.mode === 'cloud') {
+                fetchLatestCloudTelemetry();
+                return;
+            }
+            // Simulator 2.5s tick
+            state.rxN++;
+            state.rxAge = 2;
+            state.airTemp = +(31.1 + (Math.random() * 0.4 - 0.2)).toFixed(1);
+            state.airHum = Math.round(71 + (Math.random() * 2 - 1));
+            state.rssi = Math.round(-68 + (Math.random() * 4 - 2));
+            recomputePhysics(true);
+
+            const pkt = {
+                time: new Date().toLocaleTimeString('id-ID'),
+                json: JSON.stringify({ id: 'rerefarm', n: state.rxN, ph: state.phFault ? null : state.ph, tds: state.tdsFault ? null : state.tds, tw: state.waterTemp, t: state.airTemp, h: state.airHum, st: getStatusText() }),
+                synced: state.gwWifi === 'online'
+            };
+            if (state.gwWifi === 'offline') state.flashQueue.push(pkt);
+            state.packetLogs.unshift(pkt);
+            renderPacketTable();
+
+            if (state.timeframe === 'live') {
+                telemetryChart.data.labels.push(pkt.time);
+                telemetryChart.data.datasets[0].data.push(state.phFault ? null : state.ph);
+                telemetryChart.data.datasets[1].data.push(state.tdsFault ? null : state.tds);
+                telemetryChart.data.datasets[2].data.push(state.waterTemp);
+                telemetryChart.data.datasets[3].data.push(state.airTemp);
+                if (telemetryChart.data.labels.length > 20) {
+                    telemetryChart.data.labels.shift();
+                    telemetryChart.data.datasets.forEach(ds => ds.data.shift());
+                }
+                telemetryChart.update('none');
+            }
+        }, 2500);
+
+        setInterval(() => { if (state.user) nextLcdSlide(); }, 4000);
+        setInterval(() => { if (state.user && state.cooldownSec > 0) { state.cooldownSec--; renderDashboard(); } }, 1000);
+    </script>
+</body>
+</html>
