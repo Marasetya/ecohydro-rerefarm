@@ -29,16 +29,8 @@
       box-shadow: inset 0 2px 10px rgba(0,0,0,0.85), 0 0 12px rgba(16, 185, 129, 0.2);
       border: 3px solid #1e293b;
     }
-    .lcd-text {
-      color: #4ade80;
-      text-shadow: 0 0 6px rgba(74, 222, 128, 0.55);
-      letter-spacing: 0.06em;
-    }
-    .lcd-fault {
-      color: #f87171;
-      text-shadow: 0 0 6px rgba(248, 113, 113, 0.6);
-      letter-spacing: 0.06em;
-    }
+    .lcd-text { color: #4ade80; text-shadow: 0 0 6px rgba(74, 222, 128, 0.55); letter-spacing: 0.06em; }
+    .lcd-fault { color: #f87171; text-shadow: 0 0 6px rgba(248, 113, 113, 0.6); letter-spacing: 0.06em; }
     .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -49,13 +41,12 @@
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased transition-colors duration-200 pb-20 sm:pb-6">
 
-  <!-- Toast Notification Stack (Mobile-friendly top/bottom placement) -->
+  <!-- Toast Notification Stack -->
   <div id="toast-container" class="fixed top-16 sm:top-auto sm:bottom-4 left-3 right-3 sm:left-auto sm:right-4 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
-  <!-- ================= 1. LOGIN GATE (ADMIN & GUEST MODE) ================= -->
+  <!-- ================= 1. LOGIN GATE (SERVER-VERIFIED ADMIN & GUEST MODE) ================= -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-3.5 sm:p-4 bg-gradient-to-br from-emerald-50 via-slate-100 to-teal-50 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950">
     <div class="max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <!-- Top Bar with Language Toggle -->
       <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-5 sm:p-6 text-white">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-3 min-w-0">
@@ -67,7 +58,6 @@
               <p class="text-[11px] sm:text-xs text-emerald-100 truncate" data-i18n="portal_subtitle">Rere Farm — Kendali & Pemantauan 24/7</p>
             </div>
           </div>
-          <!-- Language Toggle on Login -->
           <div class="flex items-center bg-black/20 rounded-lg p-0.5 text-xs font-semibold shrink-0">
             <button type="button" onclick="setLanguage('id')" id="login-lang-id" class="px-2.5 py-1 rounded-md bg-white text-emerald-700 transition">ID</button>
             <button type="button" onclick="setLanguage('en')" id="login-lang-en" class="px-2.5 py-1 rounded-md text-white/80 hover:text-white transition">EN</button>
@@ -78,7 +68,7 @@
       <div class="p-5 sm:p-6 space-y-4 sm:space-y-5">
         <div>
           <h2 class="text-base font-bold text-slate-800 dark:text-white" data-i18n="login_heading">Masuk sebagai Administrator</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed" data-i18n="login_desc">Akses penuh untuk kontrol pompa dosing, kalibrasi, dan pengaturan sistem.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed" data-i18n="login_desc">Autentikasi terenkripsi server untuk kontrol pompa & pengaturan kebun.</p>
         </div>
 
         <div id="auth-error" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
@@ -89,7 +79,7 @@
         <form id="login-form" class="space-y-3.5">
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="username_label">Username Admin</label>
-            <input type="text" id="login-username" required placeholder="AdminGH" autocomplete="username"
+            <input type="text" id="login-username" required placeholder="Username" autocomplete="username"
               class="w-full px-3.5 py-3 text-base sm:text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
           <div>
@@ -98,20 +88,18 @@
               class="w-full px-3.5 py-3 text-base sm:text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
 
-          <button type="submit" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+          <button type="submit" id="btn-submit-login" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2">
             <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
             <span data-i18n="btn_login_admin">Masuk sebagai Admin (Kontrol Penuh)</span>
           </button>
         </form>
 
-        <!-- Divider -->
         <div class="relative flex py-0.5 items-center">
           <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
           <span class="flex-shrink mx-3 text-[11px] font-medium text-slate-400 uppercase" data-i18n="or_divider">atau akses cepat</span>
           <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
         </div>
 
-        <!-- Guest Mode Button -->
         <button type="button" onclick="enterGuestMode()" class="w-full py-3 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-[0.99] text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl border border-slate-200 dark:border-slate-700 transition flex items-center justify-center gap-2">
           <i data-lucide="eye" class="w-4 h-4 text-sky-500 shrink-0"></i>
           <span data-i18n="btn_guest_mode">Masuk Mode Tamu (Hanya Pantau)</span>
@@ -127,10 +115,9 @@
   <!-- ================= 2. MAIN DASHBOARD APPLICATION ================= -->
   <div id="app-shell" class="hidden min-h-screen flex flex-col">
 
-    <!-- Top Navigation Bar (Compact & Mobile-First) -->
+    <!-- Top Navigation Bar -->
     <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-        <!-- Brand -->
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-sm shrink-0">
             <i data-lucide="sprout" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -144,32 +131,27 @@
           </div>
         </div>
 
-        <!-- Right Controls (Cleanly spaced for narrow mobile screens) -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <!-- Role Badge (Compact on mobile) -->
           <div id="role-badge" class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border">
             <i id="role-icon" data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
             <span id="role-label" class="max-w-[75px] sm:max-w-none truncate">Admin</span>
           </div>
 
-          <!-- Language Switcher (ID / EN) -->
           <div class="flex items-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 text-[11px] sm:text-xs font-semibold">
             <button onclick="setLanguage('id')" id="nav-lang-id" class="px-1.5 sm:px-2 py-1 rounded-md bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm transition">ID</button>
             <button onclick="setLanguage('en')" id="nav-lang-en" class="px-1.5 sm:px-2 py-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition">EN</button>
           </div>
 
-          <!-- Cloud Connection Status / Button -->
-          <button onclick="openModal('cloud-modal')" aria-label="Cloud Setup" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition">
+          <!-- Secure Cloud Proxy Indicator (No exposed password modal!) -->
+          <div id="cloud-status-pill" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
             <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-            <span id="cloud-btn-label" class="hidden sm:inline" data-i18n="btn_cloud_setup">Koneksi Cloud</span>
-          </button>
+            <span id="cloud-btn-label" class="hidden sm:inline" data-i18n="btn_cloud_proxy">Cloud Proxy</span>
+          </div>
 
-          <!-- Theme Toggle -->
           <button onclick="toggleTheme()" aria-label="Toggle Theme" class="p-1.5 sm:p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition">
             <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
           </button>
 
-          <!-- Logout -->
           <button onclick="logout()" id="btn-logout" aria-label="Logout" class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-rose-200/70 dark:border-rose-900/60 transition">
             <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
             <span class="hidden md:inline" data-i18n="btn_logout">Keluar</span>
@@ -178,7 +160,7 @@
       </div>
     </header>
 
-    <!-- Guest Mode Banner (Shown only when in Guest Mode) -->
+    <!-- Guest Mode Banner -->
     <div id="guest-banner" class="hidden bg-sky-50 dark:bg-sky-950/60 border-b border-sky-200 dark:border-sky-800/80">
       <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
         <div class="flex items-start sm:items-center gap-2 text-sky-800 dark:text-sky-200">
@@ -191,10 +173,9 @@
       </div>
     </div>
 
-    <!-- Main Content Container -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6">
 
-      <!-- SECTION 1: OVERALL SYSTEM HEALTH & READABLE STATUS BANNER -->
+      <!-- SECTION 1: OVERALL SYSTEM HEALTH -->
       <section id="sec-overview" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="flex items-start gap-3 sm:gap-4">
@@ -217,7 +198,6 @@
             </div>
           </div>
 
-          <!-- Quick Telemetry Summary Pills (2-column grid on mobile, flex on desktop) -->
           <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800">
             <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 col-span-2 sm:col-span-1">
               <div class="text-[10px] font-semibold uppercase text-slate-400" data-i18n="pill_source_label">Sumber Data</div>
@@ -244,7 +224,7 @@
         </div>
       </section>
 
-      <!-- SECTION 2: RESPONSIVE 5-CARD TELEMETRY GRID (2-COL MOBILE, 5-COL DESKTOP) -->
+      <!-- SECTION 2: 5-CARD TELEMETRY GRID -->
       <section aria-label="Sensor Metrics">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
           <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
@@ -255,7 +235,6 @@
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-          <!-- Card 1: pH Level -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm flex flex-col justify-between">
             <div class="flex items-start justify-between gap-1.5">
               <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 leading-tight" data-i18n="card_ph_title">Keasaman (pH)</span>
@@ -270,15 +249,9 @@
               </div>
               <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5" data-i18n="card_ph_target">Ideal: 5.50 – 6.50</p>
             </div>
-            <div>
-              <span id="status-ph" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-                <span class="truncate">Ideal (Normal)</span>
-              </span>
-            </div>
+            <div><span id="status-ph"></span></div>
           </div>
 
-          <!-- Card 2: TDS / Nutrisi -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm flex flex-col justify-between">
             <div class="flex items-start justify-between gap-1.5">
               <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 leading-tight" data-i18n="card_tds_title">Nutrisi (TDS)</span>
@@ -293,15 +266,9 @@
               </div>
               <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5" data-i18n="card_tds_target">Ideal: 1050 – 1200</p>
             </div>
-            <div>
-              <span id="status-tds" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-                <span class="truncate">Nutrisi Cukup</span>
-              </span>
-            </div>
+            <div><span id="status-tds"></span></div>
           </div>
 
-          <!-- Card 3: Water Temperature -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm flex flex-col justify-between">
             <div class="flex items-start justify-between gap-1.5">
               <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 leading-tight" data-i18n="card_wtemp_title">Suhu Air</span>
@@ -316,15 +283,9 @@
               </div>
               <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5" data-i18n="card_wtemp_target">Ideal: 20 – 28 °C</p>
             </div>
-            <div>
-              <span id="status-wtemp" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-                <span class="truncate">Suhu Air Sejuk</span>
-              </span>
-            </div>
+            <div><span id="status-wtemp"></span></div>
           </div>
 
-          <!-- Card 4: Air Temperature -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm flex flex-col justify-between">
             <div class="flex items-start justify-between gap-1.5">
               <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 leading-tight" data-i18n="card_atemp_title">Suhu Udara</span>
@@ -339,15 +300,9 @@
               </div>
               <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5" data-i18n="card_atemp_target">Ideal: 22 – 32 °C</p>
             </div>
-            <div>
-              <span id="status-atemp" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-                <span class="truncate">Udara Normal</span>
-              </span>
-            </div>
+            <div><span id="status-atemp"></span></div>
           </div>
 
-          <!-- Card 5: Air Humidity (Spans full width on 2-col mobile for balanced grid) -->
           <div class="col-span-2 lg:col-span-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm flex flex-row lg:flex-col items-center lg:items-stretch justify-between">
             <div>
               <div class="flex items-center gap-2">
@@ -367,24 +322,20 @@
               <span class="hidden lg:inline-flex p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
                 <i data-lucide="cloud-rain" class="w-4 h-4"></i>
               </span>
-              <span id="status-hum" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-                <span>Kelembapan Ideal</span>
-              </span>
+              <span id="status-hum"></span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SECTION 3: CHART & PUMP CONTROL / LCD REPLICA -->
+      <!-- SECTION 3: CHART & TWO-WAY RPC PUMP CONTROL -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
-        <!-- Left (7 Cols): Real-Time & Historical Telemetry Chart -->
         <div id="sec-chart" class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4">
               <div>
                 <h3 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="chart_title">Grafik Tren pH & Nutrisi (TDS)</h3>
-                <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="chart_subtitle">Pemantauan otomatis berkelanjutan dari sensor kebun</p>
+                <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="chart_subtitle">Data historis langsung dari ThingsBoard Cloud</p>
               </div>
               <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
                 <button onclick="setChartRange('live')" id="range-live" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm transition">Live</button>
@@ -398,7 +349,6 @@
             </div>
           </div>
 
-          <!-- Clean Hardware & Edge Status Strip -->
           <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-xs">
             <div class="flex items-center justify-between sm:justify-start gap-2 p-2 sm:p-0 rounded-lg bg-slate-50 sm:bg-transparent dark:bg-slate-800/50 sm:dark:bg-transparent">
               <div class="flex items-center gap-2">
@@ -426,42 +376,38 @@
           </div>
         </div>
 
-        <!-- Right (5 Cols): Pump Control Panel (Admin Only) + LCD 16x2 Replica -->
         <div id="sec-control" class="lg:col-span-5 flex flex-col gap-5 sm:gap-6">
-          <!-- Pump Control Card -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm relative overflow-hidden">
             <div class="flex items-start justify-between gap-2 mb-3">
               <div>
                 <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <i data-lucide="sliders" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                  <span data-i18n="ctrl_title">Kontrol Pompa Dosing</span>
+                  <span data-i18n="ctrl_title">Kontrol Pompa Dosing (RPC)</span>
                 </h3>
-                <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="ctrl_subtitle">Kendali otomatis & manual pompa nutrisi dan pH</p>
+                <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="ctrl_subtitle">Perintah dua arah terenkripsi ke ESP32 kebun</p>
               </div>
               <span id="ctrl-access-tag" class="px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 shrink-0">
                 Akses Admin
               </span>
             </div>
 
-            <!-- Auto / Manual Mode Toggle -->
             <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 mb-3.5">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-slate-800 dark:text-slate-200" data-i18n="auto_dosing_label">Mode Dosing Otomatis (Edge)</div>
-                <div id="auto-dosing-desc" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Aktif menjaga pH 5.5–6.5 & TDS 1050–1200</div>
+                <div id="auto-dosing-desc" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Sinkron via ThingsBoard Shared Attributes</div>
               </div>
               <button type="button" id="toggle-auto-btn" onclick="toggleAutoMode()" aria-label="Toggle Auto Dosing" class="admin-control-el relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-emerald-600 transition-colors duration-200">
                 <span id="toggle-auto-knob" class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 translate-x-5"></span>
               </button>
             </div>
 
-            <!-- 4 Pump Action Buttons (Larger touch targets for mobile) -->
             <div class="grid grid-cols-2 gap-2.5">
               <button type="button" onclick="triggerPump('nutrisi')" class="admin-control-el p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 active:scale-[0.98] bg-slate-50/60 dark:bg-slate-800/40 text-left transition group">
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-emerald-600" data-i18n="pump_ab_name">Nutrisi A & B</span>
                   <i data-lucide="play-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
                 </div>
-                <div class="text-[11px] text-slate-400 mt-1">GPIO 18 & 19 • 3 dtk</div>
+                <div class="text-[11px] text-slate-400 mt-1">RPC • GPIO 18 & 19 (3s)</div>
               </button>
 
               <button type="button" onclick="triggerPump('ph_down')" class="admin-control-el p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-amber-500 active:scale-[0.98] bg-slate-50/60 dark:bg-slate-800/40 text-left transition group">
@@ -469,7 +415,7 @@
                   <span class="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-amber-600" data-i18n="pump_phd_name">Pompa pH Down</span>
                   <i data-lucide="arrow-down-circle" class="w-4 h-4 text-amber-500 shrink-0"></i>
                 </div>
-                <div class="text-[11px] text-slate-400 mt-1">GPIO 16 • 2 dtk</div>
+                <div class="text-[11px] text-slate-400 mt-1">RPC • GPIO 16 (2s)</div>
               </button>
 
               <button type="button" onclick="triggerPump('ph_up')" class="admin-control-el p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-sky-500 active:scale-[0.98] bg-slate-50/60 dark:bg-slate-800/40 text-left transition group">
@@ -477,7 +423,7 @@
                   <span class="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-sky-600" data-i18n="pump_phu_name">Pompa pH Up</span>
                   <i data-lucide="arrow-up-circle" class="w-4 h-4 text-sky-500 shrink-0"></i>
                 </div>
-                <div class="text-[11px] text-slate-400 mt-1">GPIO 17 • 2 dtk</div>
+                <div class="text-[11px] text-slate-400 mt-1">RPC • GPIO 17 (2s)</div>
               </button>
 
               <button type="button" onclick="openModal('preset-modal')" class="admin-control-el p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 active:scale-[0.98] bg-slate-50/60 dark:bg-slate-800/40 text-left transition group">
@@ -485,18 +431,16 @@
                   <span class="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-indigo-600" data-i18n="btn_target_preset">Target Ideal</span>
                   <i data-lucide="settings-2" class="w-4 h-4 text-indigo-500 shrink-0"></i>
                 </div>
-                <div class="text-[11px] text-slate-400 mt-1" data-i18n="btn_target_sub">Atur batas pH & ppm</div>
+                <div class="text-[11px] text-slate-400 mt-1" data-i18n="btn_target_sub">Shared Attributes</div>
               </button>
             </div>
 
-            <!-- Read-Only Lock Overlay for Guest Mode -->
             <div id="guest-control-lock" class="hidden mt-3 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 flex items-start gap-2">
               <i data-lucide="lock" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
-              <span class="leading-relaxed" data-i18n="guest_lock_msg">Kontrol dinonaktifkan pada Mode Tamu. Masuk sebagai <strong>AdminGH</strong> untuk mengoperasikan pompa.</span>
+              <span class="leading-relaxed" data-i18n="guest_lock_msg">Kontrol dinonaktifkan pada Mode Tamu. Masuk sebagai Admin untuk mengoperasikan pompa.</span>
             </div>
           </div>
 
-          <!-- LCD 16x2 Live Replica Card -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
             <div class="flex items-center justify-between mb-3">
               <span class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
@@ -513,7 +457,7 @@
         </div>
       </section>
 
-      <!-- SECTION 4: ACTIVITY LOGS & ADMIN TOOLS (MOBILE CARD VIEW + DESKTOP TABLE) -->
+      <!-- SECTION 4: ACTIVITY LOGS & ADMIN TOOLS -->
       <section id="sec-logs" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div class="border-b border-slate-200 dark:border-slate-800 px-4 sm:px-5 pt-3 sm:pt-4 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
@@ -530,12 +474,8 @@
           </button>
         </div>
 
-        <!-- Tab 1: Responsive Logs (Card list on Mobile, Table on Desktop) -->
         <div id="panel-logs" class="p-4 sm:p-5">
-          <!-- Mobile Card List -->
           <div id="activity-log-mobile" class="sm:hidden space-y-2.5"></div>
-
-          <!-- Desktop Table -->
           <div class="hidden sm:block overflow-x-auto">
             <table class="w-full text-left text-xs">
               <thead>
@@ -551,7 +491,6 @@
           </div>
         </div>
 
-        <!-- Tab 2: Admin Sensor Simulator & Serial Calibration -->
         <div id="panel-sim" class="hidden p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="space-y-4">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400" data-i18n="sim_heading">Simulasi Kondisi Sensor Kebun</h4>
@@ -594,7 +533,7 @@
       </section>
     </main>
 
-    <!-- MOBILE BOTTOM QUICK NAVIGATION BAR (Shown only on screens < 640px) -->
+    <!-- MOBILE BOTTOM QUICK NAVIGATION BAR -->
     <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 flex items-center justify-around text-[10px] font-semibold text-slate-500 dark:text-slate-400">
       <button onclick="scrollToSec('sec-overview')" class="flex flex-col items-center gap-0.5 py-1 px-3 text-emerald-600 dark:text-emerald-400">
         <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
@@ -615,45 +554,7 @@
     </nav>
   </div>
 
-  <!-- ================= MODAL: THINGSBOARD CLOUD SETUP (24/7) ================= -->
-  <div id="cloud-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
-        <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-          <i data-lucide="cloud" class="w-4 h-4 text-emerald-600"></i>
-          <span data-i18n="modal_cloud_title">Koneksi ThingsBoard Cloud (24/7)</span>
-        </h3>
-        <button onclick="closeModal('cloud-modal')" class="p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div class="p-5 space-y-3.5 text-xs overflow-y-auto">
-        <p class="text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="modal_cloud_desc">
-          Hubungkan ke akun ThingsBoard Cloud agar website menarik data sensor otomatis 24 jam meskipun perangkat Anda dimatikan.
-        </p>
-        <div>
-          <label class="block font-semibold mb-1">Server URL</label>
-          <input type="text" id="tb-host" value="https://thingsboard.cloud" class="w-full px-3.5 py-2.5 text-base sm:text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-        </div>
-        <div>
-          <label class="block font-semibold mb-1">Email Akun ThingsBoard</label>
-          <input type="email" id="tb-email" placeholder="email@domain.com" class="w-full px-3.5 py-2.5 text-base sm:text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-        </div>
-        <div>
-          <label class="block font-semibold mb-1">Password ThingsBoard</label>
-          <input type="password" id="tb-pass" placeholder="••••••••" class="w-full px-3.5 py-2.5 text-base sm:text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-        </div>
-        <div>
-          <label class="block font-semibold mb-1">Device ID (Farm ESP32)</label>
-          <input type="text" id="tb-device-id" placeholder="828a4b10-e57d-11f1-b417-49748c29ab40" class="w-full px-3.5 py-2.5 text-base sm:text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button onclick="closeModal('cloud-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold">Batal</button>
-          <button onclick="connectThingsBoard()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Simpan & Hubungkan</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= MODAL: PRESET TARGET (ADMIN ONLY) ================= -->
+  <!-- ================= MODAL: PRESET TARGET (ADMIN ONLY -> SHARED ATTRIBUTES) ================= -->
   <div id="preset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-sm w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -681,19 +582,18 @@
         </div>
         <div class="pt-2 flex justify-end gap-2">
           <button onclick="closeModal('preset-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold">Batal</button>
-          <button onclick="savePresets()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Terapkan Target</button>
+          <button onclick="savePresets()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Kirim ke ESP32</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    // ================= I18N DICTIONARY (BAHASA INDONESIA & ENGLISH) =================
     const i18n = {
       id: {
         portal_subtitle: "Rere Farm — Kendali & Pemantauan 24/7",
         login_heading: "Masuk sebagai Administrator",
-        login_desc: "Akses penuh untuk kontrol pompa dosing, kalibrasi, dan pengaturan sistem.",
+        login_desc: "Autentikasi terenkripsi server untuk kontrol pompa & pengaturan kebun.",
         username_label: "Username Admin",
         password_label: "Password",
         btn_login_admin: "Masuk sebagai Admin (Kontrol Penuh)",
@@ -701,14 +601,14 @@
         btn_guest_mode: "Masuk Mode Tamu (Hanya Pantau)",
         guest_hint: "Mode Tamu dapat memantau sensor & grafik 24/7 tanpa hak kontrol pompa.",
         header_subtitle: "Monitoring & Kendali Otomatis Hidroponik Pakcoy",
-        btn_cloud_setup: "Koneksi Cloud",
+        btn_cloud_proxy: "Cloud Proxy",
         btn_logout: "Keluar",
         guest_banner_text: "<strong>Mode Tamu Aktif:</strong> Anda melihat dashboard dalam mode pemantauan saja. Kontrol pompa & pengaturan dikunci.",
         btn_switch_admin: "Login sebagai Admin",
         system_condition_label: "Kondisi Sistem",
         pill_source_label: "Sumber Data",
         source_sim: "Simulasi Edge Lokal",
-        source_cloud: "ThingsBoard Cloud 24/7",
+        source_cloud: "ThingsBoard Cloud (Proxy)",
         pill_lora_label: "Sinyal LoRa",
         pill_updated_label: "Update",
         sec_metrics_title: "Pemantauan Parameter Utama",
@@ -724,19 +624,19 @@
         card_hum_title: "Kelembapan Udara",
         card_hum_target: "(Ideal: 55–80%)",
         chart_title: "Grafik Tren pH & Nutrisi (TDS)",
-        chart_subtitle: "Pemantauan otomatis berkelanjutan dari sensor kebun",
+        chart_subtitle: "Data historis langsung dari ThingsBoard Cloud",
         probe_ph_label: "Sensor pH (GPIO34)",
         probe_tds_label: "Sensor TDS (GPIO35)",
         dosing_quota_label: "Kuota Dosis Aman",
-        ctrl_title: "Kontrol Pompa Dosing",
-        ctrl_subtitle: "Kendali otomatis & manual pompa nutrisi dan pH",
+        ctrl_title: "Kontrol Pompa Dosing (RPC)",
+        ctrl_subtitle: "Perintah dua arah terenkripsi ke ESP32 kebun",
         auto_dosing_label: "Mode Dosing Otomatis (Edge)",
         pump_ab_name: "Nutrisi A & B",
         pump_phd_name: "Pompa pH Down",
         pump_phu_name: "Pompa pH Up",
         btn_target_preset: "Target Ideal",
-        btn_target_sub: "Atur batas pH & ppm",
-        guest_lock_msg: "Kontrol dinonaktifkan pada Mode Tamu. Masuk sebagai <strong>AdminGH</strong> untuk mengoperasikan pompa.",
+        btn_target_sub: "Shared Attributes",
+        guest_lock_msg: "Kontrol dinonaktifkan pada Mode Tamu. Masuk sebagai Admin untuk mengoperasikan pompa.",
         lcd_title: "Tampilan Layar Alat (LCD 16×2)",
         tab_logs: "Riwayat Aktivitas",
         tab_sim: "Kalibrasi & Uji (Admin)",
@@ -747,8 +647,6 @@
         th_actor: "Pelaksana",
         sim_heading: "Simulasi Kondisi Sensor Kebun",
         cal_heading: "Konsol Kalibrasi Serial (115200 Baud)",
-        modal_cloud_title: "Koneksi ThingsBoard Cloud (24/7)",
-        modal_cloud_desc: "Hubungkan ke akun ThingsBoard Cloud agar website menarik data sensor otomatis 24 jam meskipun perangkat Anda dimatikan.",
         modal_preset_title: "Pengaturan Target Ideal Pakcoy",
         nav_m_monitor: "Pantau",
         nav_m_chart: "Grafik",
@@ -779,7 +677,7 @@
         hum_warn: "Di Luar Batas",
         probe_ok: "Terpasang & Valid",
         probe_err: "Kabel Terlepas!",
-        role_admin_tag: "AdminGH",
+        role_admin_tag: "Admin",
         role_guest_tag: "Mode Tamu",
         access_admin_pill: "Akses Kontrol",
         access_guest_pill: "Hanya Pantau"
@@ -787,7 +685,7 @@
       en: {
         portal_subtitle: "Rere Farm — 24/7 Cloud & Edge Control",
         login_heading: "Sign In as Administrator",
-        login_desc: "Full access to dosing pumps, sensor calibration, and system settings.",
+        login_desc: "Server-encrypted authentication for pump control & farm settings.",
         username_label: "Admin Username",
         password_label: "Password",
         btn_login_admin: "Sign In as Admin (Full Control)",
@@ -795,14 +693,14 @@
         btn_guest_mode: "Enter Guest Mode (View Only)",
         guest_hint: "Guest Mode lets you monitor 24/7 sensors & charts without pump control access.",
         header_subtitle: "Pakcoy Hydroponic Monitoring & Automated Control",
-        btn_cloud_setup: "Cloud Setup",
+        btn_cloud_proxy: "Cloud Proxy",
         btn_logout: "Sign Out",
         guest_banner_text: "<strong>Guest Mode Active:</strong> You are viewing the dashboard in read-only mode. Pump controls & settings are locked.",
         btn_switch_admin: "Sign In as Admin",
         system_condition_label: "System Status",
         pill_source_label: "Data Source",
         source_sim: "Local Edge Simulation",
-        source_cloud: "ThingsBoard Cloud 24/7",
+        source_cloud: "ThingsBoard Cloud (Proxy)",
         pill_lora_label: "LoRa Link",
         pill_updated_label: "Updated",
         sec_metrics_title: "Key Parameter Monitoring",
@@ -818,19 +716,19 @@
         card_hum_title: "Air Humidity",
         card_hum_target: "(Ideal: 55–80%)",
         chart_title: "pH & Nutrient (TDS) Trend Chart",
-        chart_subtitle: "Continuous automated telemetry from greenhouse sensors",
+        chart_subtitle: "Historical telemetry directly from ThingsBoard Cloud",
         probe_ph_label: "pH Sensor (GPIO34)",
         probe_tds_label: "TDS Sensor (GPIO35)",
         dosing_quota_label: "Safe Dosing Quota",
-        ctrl_title: "Dosing Pump Control",
-        ctrl_subtitle: "Automated & manual nutrient and pH dosing control",
+        ctrl_title: "Dosing Pump Control (RPC)",
+        ctrl_subtitle: "Encrypted two-way commands to greenhouse ESP32",
         auto_dosing_label: "Auto Dosing Mode (Edge)",
         pump_ab_name: "Nutrients A & B",
         pump_phd_name: "pH Down Pump",
         pump_phu_name: "pH Up Pump",
         btn_target_preset: "Target Limits",
-        btn_target_sub: "Configure pH & ppm",
-        guest_lock_msg: "Controls are disabled in Guest Mode. Sign in as <strong>AdminGH</strong> to operate pumps.",
+        btn_target_sub: "Shared Attributes",
+        guest_lock_msg: "Controls are disabled in Guest Mode. Sign in as Admin to operate pumps.",
         lcd_title: "Device Local Display (LCD 16×2)",
         tab_logs: "Activity History",
         tab_sim: "Calibration & Test (Admin)",
@@ -841,8 +739,6 @@
         th_actor: "Actor",
         sim_heading: "Greenhouse Sensor Simulator",
         cal_heading: "Serial Calibration Console (115200 Baud)",
-        modal_cloud_title: "ThingsBoard Cloud Connection (24/7)",
-        modal_cloud_desc: "Connect to ThingsBoard Cloud so this dashboard automatically fetches 24/7 telemetry even when your PC or phone is turned off.",
         modal_preset_title: "Pakcoy Ideal Target Settings",
         nav_m_monitor: "Monitor",
         nav_m_chart: "Charts",
@@ -873,17 +769,17 @@
         hum_warn: "Out of Range",
         probe_ok: "Connected & Valid",
         probe_err: "Disconnected!",
-        role_admin_tag: "AdminGH",
+        role_admin_tag: "Admin",
         role_guest_tag: "Guest Mode",
         access_admin_pill: "Full Control",
         access_guest_pill: "View Only"
       }
     };
 
-    // ================= APPLICATION STATE =================
     const state = {
       lang: localStorage.getItem('ecohydro_lang') || 'id',
       role: null,
+      adminToken: null,
       autoMode: true,
       ph: 6.10,
       tds: 1120,
@@ -900,34 +796,49 @@
       tdsMax: 1200,
       lcdSlide: 0,
       cloudConnected: false,
-      tbConfig: { host: 'https://thingsboard.cloud', token: '', deviceId: '' },
+      chartRange: 'live',
       logs: [
-        { time: '20:45:12', event: 'Sistem Aktif', detail: 'Inisialisasi ESP32 & LoRa 433MHz berhasil', actor: 'Sistem Edge' },
-        { time: '20:50:00', event: 'Pemantauan Rutin', detail: 'pH: 6.10 | TDS: 1120 ppm (Ideal)', actor: 'Sensor Kebun' }
+        { time: '20:45:12', event: 'Sistem Aktif', detail: 'Inisialisasi ESP32 & LoRa 433MHz berhasil', actor: 'Sistem Edge' }
       ]
     };
 
     let chartInstance = null;
 
-    // ================= AUTHENTICATION & ROLE MANAGEMENT =================
-    document.getElementById('login-form').addEventListener('submit', function(e) {
+    // ================= SERVER-SIDE AUTHENTICATION =================
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
       e.preventDefault();
-      const user = document.getElementById('login-username').value.trim();
-      const pass = document.getElementById('login-password').value.trim();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value.trim();
       const errBox = document.getElementById('auth-error');
+      const btn = document.getElementById('btn-submit-login');
 
-      if (user === 'AdminGH' && pass === '123321') {
-        errBox.classList.add('hidden');
-        setRole('admin');
-      } else {
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.ok) {
+          errBox.classList.add('hidden');
+          state.adminToken = data.token;
+          setRole('admin');
+        } else {
+          errBox.classList.remove('hidden');
+          document.getElementById('auth-error-msg').textContent = data.error || 'Login gagal.';
+        }
+      } catch (err) {
         errBox.classList.remove('hidden');
-        document.getElementById('auth-error-msg').textContent = state.lang === 'id'
-          ? 'Username atau password salah. Gunakan AdminGH / 123321.'
-          : 'Invalid username or password. Use AdminGH / 123321.';
+        document.getElementById('auth-error-msg').textContent = 'Endpoint /api/login belum aktif. Jalankan di Vercel.';
+      } finally {
+        btn.disabled = false;
       }
     });
 
     function enterGuestMode() {
+      state.adminToken = null;
       setRole('guest');
       showToast(state.lang === 'id' ? 'Masuk dalam Mode Tamu (Hanya Pantau)' : 'Entered Guest Mode (Read-Only)', 'info');
     }
@@ -968,19 +879,18 @@
 
       document.querySelectorAll('.admin-control-el').forEach(el => {
         el.disabled = !isAdmin;
-        if (!isAdmin) {
-          el.classList.add('opacity-50', 'cursor-not-allowed');
-        } else {
-          el.classList.remove('opacity-50', 'cursor-not-allowed');
-        }
+        el.classList.toggle('opacity-50', !isAdmin);
+        el.classList.toggle('cursor-not-allowed', !isAdmin);
       });
 
       lucide.createIcons();
       updateUI();
+      pollThingsBoard();
     }
 
     function logout() {
       state.role = null;
+      state.adminToken = null;
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
       document.getElementById('login-password').value = '';
@@ -994,125 +904,192 @@
       }
     }
 
-    // ================= LANGUAGE SWITCHER (ID / EN) =================
-    function setLanguage(lang) {
-      state.lang = lang;
-      localStorage.setItem('ecohydro_lang', lang);
-
-      ['login-lang', 'nav-lang'].forEach(prefix => {
-        const btnId = document.getElementById(`${prefix}-id`);
-        const btnEn = document.getElementById(`${prefix}-en`);
-        if (btnId && btnEn) {
-          if (lang === 'id') {
-            btnId.className = prefix === 'login-lang'
-              ? 'px-2.5 py-1 rounded-md bg-white text-emerald-700 transition'
-              : 'px-1.5 sm:px-2 py-1 rounded-md bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm transition';
-            btnEn.className = prefix === 'login-lang'
-              ? 'px-2.5 py-1 rounded-md text-white/80 hover:text-white transition'
-              : 'px-1.5 sm:px-2 py-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition';
-          } else {
-            btnEn.className = prefix === 'login-lang'
-              ? 'px-2.5 py-1 rounded-md bg-white text-emerald-700 transition'
-              : 'px-1.5 sm:px-2 py-1 rounded-md bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm transition';
-            btnId.className = prefix === 'login-lang'
-              ? 'px-2.5 py-1 rounded-md text-white/80 hover:text-white transition'
-              : 'px-1.5 sm:px-2 py-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition';
-          }
-        }
-      });
-
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (i18n[lang][key]) {
-          el.innerHTML = i18n[lang][key];
-        }
-      });
-
-      if (state.role) {
-        document.getElementById('role-label').textContent = state.role === 'admin' ? i18n[lang].role_admin_tag : i18n[lang].role_guest_tag;
-        document.getElementById('ctrl-access-tag').textContent = state.role === 'admin' ? i18n[lang].access_admin_pill : i18n[lang].access_guest_pill;
-      }
-
-      updateUI();
-    }
-
-    // ================= PUMP CONTROLS (ADMIN PROTECTED) =================
+    // ================= SECURE TWO-WAY RPC & SHARED ATTRIBUTES VIA /api/tb =================
     function guardAdmin() {
-      if (state.role !== 'admin') {
-        showToast(state.lang === 'id' ? 'Akses ditolak: Anda masuk dalam Mode Tamu.' : 'Access denied: You are in Guest Mode.', 'error');
+      if (state.role !== 'admin' || !state.adminToken) {
+        showToast(state.lang === 'id' ? 'Akses ditolak: Silakan masuk sebagai Admin.' : 'Access denied: Please sign in as Admin.', 'error');
         return false;
       }
       return true;
     }
 
-    function toggleAutoMode() {
-      if (!guardAdmin()) return;
-      state.autoMode = !state.autoMode;
-      const btn = document.getElementById('toggle-auto-btn');
-      const knob = document.getElementById('toggle-auto-knob');
-      if (state.autoMode) {
-        btn.classList.replace('bg-slate-300', 'bg-emerald-600');
-        knob.classList.replace('translate-x-0', 'translate-x-5');
-      } else {
-        btn.classList.replace('bg-emerald-600', 'bg-slate-300');
-        knob.classList.replace('translate-x-5', 'translate-x-0');
-      }
-      addLog(
-        state.lang === 'id' ? 'Ubah Mode Kontrol' : 'Control Mode Changed',
-        state.autoMode ? 'Mode Otomatis Aktif' : 'Mode Manual Aktif',
-        'AdminGH'
-      );
+    async function sendSecureBackendAction(payload) {
+      const res = await fetch('/api/tb', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Token': state.adminToken
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal mengirim perintah ke server');
+      return data;
     }
 
-    function triggerPump(type) {
+    async function toggleAutoMode() {
+      if (!guardAdmin()) return;
+      const nextMode = !state.autoMode;
+      try {
+        await sendSecureBackendAction({
+          action: 'attributes',
+          attributes: { autoMode: nextMode }
+        });
+        state.autoMode = nextMode;
+        const btn = document.getElementById('toggle-auto-btn');
+        const knob = document.getElementById('toggle-auto-knob');
+        if (state.autoMode) {
+          btn.classList.replace('bg-slate-300', 'bg-emerald-600');
+          knob.classList.replace('translate-x-0', 'translate-x-5');
+        } else {
+          btn.classList.replace('bg-emerald-600', 'bg-slate-300');
+          knob.classList.replace('translate-x-5', 'translate-x-0');
+        }
+        addLog('Mode Dosing Cloud', state.autoMode ? 'Auto ON (Synced)' : 'Manual ON (Synced)', 'Admin');
+        showToast('Mode dosing tersinkron ke ThingsBoard', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function triggerPump(type) {
       if (!guardAdmin()) return;
       if (state.phFault || state.tdsFault) {
-        showToast(state.lang === 'id' ? 'Dosing diblokir! Periksa sensor yang lepas.' : 'Dosing locked! Check disconnected sensor.', 'error');
+        showToast('Dosing diblokir! Sensor terdeteksi lepas.', 'error');
         return;
       }
       if (state.dosesThisHour >= state.maxDosesPerHour) {
-        showToast(state.lang === 'id' ? 'Batas aman 6 dosis/jam tercapai!' : 'Safety limit of 6 doses/hr reached!', 'error');
+        showToast('Batas aman 6 dosis/jam tercapai!', 'error');
         return;
       }
 
-      state.dosesThisHour++;
-      let label = '';
-      if (type === 'nutrisi') {
-        state.tds = Math.min(1600, state.tds + 45);
-        label = state.lang === 'id' ? 'Dosing Nutrisi A & B (3 detik)' : 'Nutrients A & B Dosing (3s)';
-      } else if (type === 'ph_down') {
-        state.ph = Math.max(4.0, +(state.ph - 0.25).toFixed(2));
-        label = state.lang === 'id' ? 'Dosing pH Down (2 detik)' : 'pH Down Dosing (2s)';
-      } else if (type === 'ph_up') {
-        state.ph = Math.min(8.5, +(state.ph + 0.25).toFixed(2));
-        label = state.lang === 'id' ? 'Dosing pH Up (2 detik)' : 'pH Up Dosing (2s)';
+      const rpcMap = {
+        nutrisi: { method: 'doseNutrisi', params: { duration: 3000 }, label: 'RPC: Nutrisi A & B (3s)' },
+        ph_down: { method: 'dosePhDown', params: { duration: 2000 }, label: 'RPC: Pompa pH Down (2s)' },
+        ph_up:   { method: 'dosePhUp',   params: { duration: 2000 }, label: 'RPC: Pompa pH Up (2s)' }
+      };
+
+      const cmd = rpcMap[type];
+      if (!cmd) return;
+
+      try {
+        await sendSecureBackendAction({
+          action: 'rpc',
+          method: cmd.method,
+          params: cmd.params
+        });
+        state.dosesThisHour++;
+        addLog(cmd.label, 'Perintah RPC terkirim ke ESP32', 'Admin');
+        showToast(`${cmd.label} terkirim ke perangkat!`, 'success');
+        updateUI();
+      } catch (err) {
+        showToast(`Gagal RPC: ${err.message}`, 'error');
       }
-
-      document.getElementById('sim-ph-slider').value = state.ph;
-      document.getElementById('sim-tds-slider').value = state.tds;
-      addLog(label, `pH: ${state.ph.toFixed(2)} | TDS: ${state.tds} ppm`, 'AdminGH');
-      showToast(label, 'success');
-      updateUI();
-      pushChartPoint();
     }
 
-    function savePresets() {
+    async function savePresets() {
       if (!guardAdmin()) return;
-      state.phMin = parseFloat(document.getElementById('input-ph-min').value) || 5.5;
-      state.phMax = parseFloat(document.getElementById('input-ph-max').value) || 6.5;
-      state.tdsMin = parseInt(document.getElementById('input-tds-min').value) || 1050;
-      state.tdsMax = parseInt(document.getElementById('input-tds-max').value) || 1200;
-      closeModal('preset-modal');
-      addLog(
-        state.lang === 'id' ? 'Perbarui Target Ideal' : 'Updated Target Thresholds',
-        `pH ${state.phMin}–${state.phMax} | TDS ${state.tdsMin}–${state.tdsMax} ppm`,
-        'AdminGH'
-      );
-      showToast(state.lang === 'id' ? 'Target ideal berhasil diperbarui' : 'Target thresholds updated', 'success');
+      const phMin = parseFloat(document.getElementById('input-ph-min').value) || 5.5;
+      const phMax = parseFloat(document.getElementById('input-ph-max').value) || 6.5;
+      const tdsMin = parseInt(document.getElementById('input-tds-min').value) || 1050;
+      const tdsMax = parseInt(document.getElementById('input-tds-max').value) || 1200;
+
+      try {
+        await sendSecureBackendAction({
+          action: 'attributes',
+          attributes: { phMin, phMax, tdsMin, tdsMax }
+        });
+        state.phMin = phMin;
+        state.phMax = phMax;
+        state.tdsMin = tdsMin;
+        state.tdsMax = tdsMax;
+        closeModal('preset-modal');
+        addLog('Update Target Shared Attributes', `pH ${phMin}–${phMax} | TDS ${tdsMin}–${tdsMax} ppm`, 'Admin');
+        showToast('Target ideal berhasil dikirim ke ESP32!', 'success');
+        updateUI();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // ================= SECURE TELEMETRY & HISTORY FETCHING (/api/tb) =================
+    async function pollThingsBoard() {
+      try {
+        const res = await fetch('/api/tb?mode=latest');
+        if (!res.ok) return;
+        const d = await res.json();
+
+        if (d.ph?.[0]) state.ph = parseFloat(d.ph[0].value);
+        if (d.tds?.[0]) state.tds = parseInt(d.tds[0].value);
+        if (d.water_temp?.[0]) state.waterTemp = parseFloat(d.water_temp[0].value);
+        if (d.temp?.[0]) state.airTemp = parseFloat(d.temp[0].value);
+        if (d.hum?.[0]) state.hum = parseFloat(d.hum[0].value);
+
+        if (!state.cloudConnected) {
+          state.cloudConnected = true;
+          document.getElementById('cloud-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+          document.getElementById('pill-source-val').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span><span>${i18n[state.lang].source_cloud}</span>`;
+        }
+        document.getElementById('pill-updated-val').textContent = new Date().toTimeString().slice(0, 8);
+        updateUI();
+        if (state.chartRange === 'live') pushChartPoint();
+      } catch (e) {}
+    }
+    setInterval(pollThingsBoard, 5000);
+
+    async function setChartRange(range) {
+      state.chartRange = range;
+      ['live', '1h', '24h'].forEach(r => {
+        const btn = document.getElementById(`range-${r}`);
+        btn.className = r === range
+          ? 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm transition'
+          : 'px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-white transition';
+      });
+
+      if (range === '1h' || range === '24h') {
+        try {
+          const res = await fetch(`/api/tb?mode=history&range=${range}`);
+          if (!res.ok) return;
+          const d = await res.json();
+          if (d.ph && d.tds && chartInstance) {
+            const labels = d.ph.map(pt => new Date(pt.ts).toTimeString().slice(0, 5));
+            chartInstance.data.labels = labels;
+            chartInstance.data.datasets[0].data = d.ph.map(pt => parseFloat(pt.value));
+            chartInstance.data.datasets[1].data = d.tds.map(pt => parseInt(pt.value));
+            chartInstance.update();
+          }
+        } catch (e) {}
+      }
+    }
+
+    // ================= LANGUAGE, SIMULATOR & UI RENDERING =================
+    function setLanguage(lang) {
+      state.lang = lang;
+      localStorage.setItem('ecohydro_lang', lang);
+      ['login-lang', 'nav-lang'].forEach(prefix => {
+        const btnId = document.getElementById(`${prefix}-id`);
+        const btnEn = document.getElementById(`${prefix}-en`);
+        if (btnId && btnEn) {
+          btnId.className = lang === 'id'
+            ? (prefix === 'login-lang' ? 'px-2.5 py-1 rounded-md bg-white text-emerald-700 transition' : 'px-1.5 sm:px-2 py-1 rounded-md bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm transition')
+            : (prefix === 'login-lang' ? 'px-2.5 py-1 rounded-md text-white/80 hover:text-white transition' : 'px-1.5 sm:px-2 py-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition');
+          btnEn.className = lang === 'en'
+            ? (prefix === 'login-lang' ? 'px-2.5 py-1 rounded-md bg-white text-emerald-700 transition' : 'px-1.5 sm:px-2 py-1 rounded-md bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm transition')
+            : (prefix === 'login-lang' ? 'px-2.5 py-1 rounded-md text-white/80 hover:text-white transition' : 'px-1.5 sm:px-2 py-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition');
+        }
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.innerHTML = i18n[lang][key];
+      });
+      if (state.role) {
+        document.getElementById('role-label').textContent = state.role === 'admin' ? i18n[lang].role_admin_tag : i18n[lang].role_guest_tag;
+        document.getElementById('ctrl-access-tag').textContent = state.role === 'admin' ? i18n[lang].access_admin_pill : i18n[lang].access_guest_pill;
+      }
       updateUI();
     }
 
-    // ================= SIMULATOR & SERIAL CONSOLE (ADMIN) =================
     function onSimChange() {
       if (!guardAdmin()) return;
       state.ph = parseFloat(document.getElementById('sim-ph-slider').value);
@@ -1124,11 +1101,7 @@
       if (!guardAdmin()) return;
       if (sensor === 'ph') state.phFault = !state.phFault;
       if (sensor === 'tds') state.tdsFault = !state.tdsFault;
-      addLog(
-        state.lang === 'id' ? 'Status Kabel Sensor' : 'Sensor Probe Status',
-        `pH: ${state.phFault ? 'LEPAS' : 'OK'} | TDS: ${state.tdsFault ? 'LEPAS' : 'OK'}`,
-        'AdminGH'
-      );
+      addLog('Simulasi Kabel Sensor', `pH: ${state.phFault ? 'LEPAS' : 'OK'} | TDS: ${state.tdsFault ? 'LEPAS' : 'OK'}`, 'Admin');
       updateUI();
     }
 
@@ -1139,25 +1112,16 @@
       if (!cmd) return;
       const out = document.getElementById('serial-output');
       out.innerHTML += `<div class="text-slate-300">&gt; ${cmd}</div>`;
-
-      if (cmd === 'cal7') {
-        out.innerHTML += `<div>[OK] Kalibrasi pH 7.0 tersimpan di Flash (1161.0 mV)</div>`;
-      } else if (cmd === 'cal4') {
-        out.innerHTML += `<div>[OK] Kalibrasi pH 4.0 tersimpan di Flash (1480.0 mV)</div>`;
-      } else if (cmd.startsWith('caltds')) {
-        out.innerHTML += `<div>[OK] Faktor kalibrasi kTDS tersimpan di Flash</div>`;
-      } else if (cmd === 'show') {
-        out.innerHTML += `<div>pH=${state.ph.toFixed(2)} | TDS=${state.tds} ppm | Tair=${state.waterTemp}°C | LoRa=433MHz OK</div>`;
-      } else if (cmd === 'reset') {
-        out.innerHTML += `<div class="text-amber-400">[RESET] Parameter kalibrasi dihapus ke default.</div>`;
-      } else {
-        out.innerHTML += `<div class="text-rose-400">[ERR] Perintah tidak dikenal. Gunakan: cal7, cal4, caltds 1000, show, reset</div>`;
-      }
+      if (cmd === 'cal7') out.innerHTML += `<div>[OK] Kalibrasi pH 7.0 tersimpan di Flash (1161.0 mV)</div>`;
+      else if (cmd === 'cal4') out.innerHTML += `<div>[OK] Kalibrasi pH 4.0 tersimpan di Flash (1480.0 mV)</div>`;
+      else if (cmd.startsWith('caltds')) out.innerHTML += `<div>[OK] Faktor kalibrasi kTDS tersimpan di Flash</div>`;
+      else if (cmd === 'show') out.innerHTML += `<div>pH=${state.ph.toFixed(2)} | TDS=${state.tds} ppm | Tair=${state.waterTemp}°C | LoRa=433MHz OK</div>`;
+      else if (cmd === 'reset') out.innerHTML += `<div class="text-amber-400">[RESET] Parameter kalibrasi dihapus ke default.</div>`;
+      else out.innerHTML += `<div class="text-rose-400">[ERR] Perintah tidak dikenal. Gunakan: cal7, cal4, caltds 1000, show, reset</div>`;
       input.value = '';
       out.scrollTop = out.scrollHeight;
     }
 
-    // ================= UI RENDERING & STATUS LABELS =================
     function setBadgeStyle(el, type, text) {
       const styles = {
         ok: 'inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 max-w-full',
@@ -1171,41 +1135,25 @@
 
     function updateUI() {
       const t = i18n[state.lang];
-
       document.getElementById('val-ph').textContent = state.phFault ? '--.--' : state.ph.toFixed(2);
       document.getElementById('val-tds').textContent = state.tdsFault ? '----' : state.tds;
       document.getElementById('val-wtemp').textContent = state.waterTemp.toFixed(1);
       document.getElementById('val-atemp').textContent = state.airTemp.toFixed(1);
       document.getElementById('val-hum').textContent = Math.round(state.hum);
-
       document.getElementById('sim-ph-display').textContent = `${state.ph.toFixed(2)} pH`;
       document.getElementById('sim-tds-display').textContent = `${state.tds} ppm`;
       document.getElementById('text-dosing-quota').textContent = `${state.dosesThisHour} / ${state.maxDosesPerHour} ${state.lang === 'id' ? 'kali/jam' : 'doses/hr'}`;
 
       let hasWarn = false;
-      if (state.phFault) {
-        setBadgeStyle(document.getElementById('status-ph'), 'err', t.ph_fault);
-      } else if (state.ph < state.phMin) {
-        setBadgeStyle(document.getElementById('status-ph'), 'warn', t.ph_low);
-        hasWarn = true;
-      } else if (state.ph > state.phMax) {
-        setBadgeStyle(document.getElementById('status-ph'), 'warn', t.ph_high);
-        hasWarn = true;
-      } else {
-        setBadgeStyle(document.getElementById('status-ph'), 'ok', t.ph_ideal);
-      }
+      if (state.phFault) setBadgeStyle(document.getElementById('status-ph'), 'err', t.ph_fault);
+      else if (state.ph < state.phMin) { setBadgeStyle(document.getElementById('status-ph'), 'warn', t.ph_low); hasWarn = true; }
+      else if (state.ph > state.phMax) { setBadgeStyle(document.getElementById('status-ph'), 'warn', t.ph_high); hasWarn = true; }
+      else setBadgeStyle(document.getElementById('status-ph'), 'ok', t.ph_ideal);
 
-      if (state.tdsFault) {
-        setBadgeStyle(document.getElementById('status-tds'), 'err', t.tds_fault);
-      } else if (state.tds < state.tdsMin) {
-        setBadgeStyle(document.getElementById('status-tds'), 'warn', t.tds_low);
-        hasWarn = true;
-      } else if (state.tds > state.tdsMax) {
-        setBadgeStyle(document.getElementById('status-tds'), 'warn', t.tds_high);
-        hasWarn = true;
-      } else {
-        setBadgeStyle(document.getElementById('status-tds'), 'ok', t.tds_ideal);
-      }
+      if (state.tdsFault) setBadgeStyle(document.getElementById('status-tds'), 'err', t.tds_fault);
+      else if (state.tds < state.tdsMin) { setBadgeStyle(document.getElementById('status-tds'), 'warn', t.tds_low); hasWarn = true; }
+      else if (state.tds > state.tdsMax) { setBadgeStyle(document.getElementById('status-tds'), 'warn', t.tds_high); hasWarn = true; }
+      else setBadgeStyle(document.getElementById('status-tds'), 'ok', t.tds_ideal);
 
       setBadgeStyle(document.getElementById('status-wtemp'), state.waterTemp <= 28.5 ? 'ok' : 'warn', state.waterTemp <= 28.5 ? t.wtemp_ideal : t.wtemp_high);
       setBadgeStyle(document.getElementById('status-atemp'), state.airTemp <= 32.5 ? 'ok' : 'warn', state.airTemp <= 32.5 ? t.atemp_ideal : t.atemp_high);
@@ -1223,21 +1171,15 @@
 
       if (state.phFault || state.tdsFault) {
         badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300';
-        badge.textContent = t.st_fault_badge;
-        head.textContent = t.st_fault_head;
-        sub.textContent = t.st_fault_sub;
+        badge.textContent = t.st_fault_badge; head.textContent = t.st_fault_head; sub.textContent = t.st_fault_sub;
         iconWrap.className = 'w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0';
       } else if (hasWarn) {
         badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300';
-        badge.textContent = t.st_warn_badge;
-        head.textContent = t.st_warn_head;
-        sub.textContent = t.st_warn_sub;
+        badge.textContent = t.st_warn_badge; head.textContent = t.st_warn_head; sub.textContent = t.st_warn_sub;
         iconWrap.className = 'w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0';
       } else {
         badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300';
-        badge.textContent = t.st_optimal_badge;
-        head.textContent = t.st_optimal_head;
-        sub.textContent = t.st_optimal_sub;
+        badge.textContent = t.st_optimal_badge; head.textContent = t.st_optimal_head; sub.textContent = t.st_optimal_sub;
         iconWrap.className = 'w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0';
       }
 
@@ -1245,25 +1187,19 @@
       renderLogs();
     }
 
-    // ================= LCD 16x2 4-SLIDE ROTATION =================
     function renderLcd() {
       const l1 = document.getElementById('lcd-line-1');
       const l2 = document.getElementById('lcd-line-2');
       const tag = document.getElementById('lcd-slide-tag');
-
       if (state.phFault || state.tdsFault) {
-        l1.className = 'lcd-fault truncate';
-        l2.className = 'lcd-fault truncate';
+        l1.className = 'lcd-fault truncate'; l2.className = 'lcd-fault truncate';
         l1.textContent = 'CEK KABEL!      ';
         l2.textContent = (state.phFault && state.tdsFault) ? 'pH+TDS PUTUS    ' : (state.phFault ? 'Cek kabel pH    ' : 'Cek kabel TDS   ');
         tag.textContent = 'FAULT';
         return;
       }
-
-      l1.className = 'lcd-text truncate';
-      l2.className = 'lcd-text truncate';
+      l1.className = 'lcd-text truncate'; l2.className = 'lcd-text truncate';
       tag.textContent = `Slide ${state.lcdSlide + 1}/4`;
-
       if (state.lcdSlide === 0) {
         l1.textContent = 'Status:         ';
         const st = (state.ph < state.phMin) ? 'pH rendah' : (state.ph > state.phMax) ? 'pH tinggi' : (state.tds < state.tdsMin) ? 'TDS rendah' : (state.tds > state.tdsMax) ? 'TDS tinggi' : 'Normal';
@@ -1279,13 +1215,8 @@
         l2.textContent = `${state.waterTemp.toFixed(1)} C`.padEnd(16, ' ');
       }
     }
+    setInterval(() => { state.lcdSlide = (state.lcdSlide + 1) % 4; renderLcd(); }, 4000);
 
-    setInterval(() => {
-      state.lcdSlide = (state.lcdSlide + 1) % 4;
-      renderLcd();
-    }, 4000);
-
-    // ================= CHART & LOGS =================
     function initChart() {
       const ctx = document.getElementById('telemetryChart').getContext('2d');
       chartInstance = new Chart(ctx, {
@@ -1293,31 +1224,12 @@
         data: {
           labels: ['20:30', '20:35', '20:40', '20:45', '20:50', '20:55'],
           datasets: [
-            {
-              label: 'pH',
-              data: [6.05, 6.08, 6.12, 6.10, 6.11, 6.10],
-              borderColor: '#10b981',
-              backgroundColor: 'rgba(16, 185, 129, 0.12)',
-              yAxisID: 'y',
-              tension: 0.35,
-              fill: true,
-              pointRadius: 3
-            },
-            {
-              label: 'TDS (ppm)',
-              data: [1090, 1105, 1110, 1120, 1115, 1120],
-              borderColor: '#0ea5e9',
-              backgroundColor: 'rgba(14, 165, 233, 0.08)',
-              yAxisID: 'y1',
-              tension: 0.35,
-              fill: false,
-              pointRadius: 3
-            }
+            { label: 'pH', data: [6.05, 6.08, 6.12, 6.10, 6.11, 6.10], borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.12)', yAxisID: 'y', tension: 0.35, fill: true, pointRadius: 3 },
+            { label: 'TDS (ppm)', data: [1090, 1105, 1110, 1120, 1115, 1120], borderColor: '#0ea5e9', backgroundColor: 'rgba(14, 165, 233, 0.08)', yAxisID: 'y1', tension: 0.35, fill: false, pointRadius: 3 }
           ]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
+          responsive: true, maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           plugins: { legend: { labels: { boxWidth: 10, font: { size: 11 } } } },
           scales: {
@@ -1336,20 +1248,9 @@
       chartInstance.data.datasets[0].data.push(state.ph);
       chartInstance.data.datasets[1].data.push(state.tds);
       if (chartInstance.data.labels.length > 12) {
-        chartInstance.data.labels.shift();
-        chartInstance.data.datasets[0].data.shift();
-        chartInstance.data.datasets[1].data.shift();
+        chartInstance.data.labels.shift(); chartInstance.data.datasets[0].data.shift(); chartInstance.data.datasets[1].data.shift();
       }
       chartInstance.update();
-    }
-
-    function setChartRange(range) {
-      ['live', '1h', '24h'].forEach(r => {
-        const btn = document.getElementById(`range-${r}`);
-        btn.className = r === range
-          ? 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm transition'
-          : 'px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-white transition';
-      });
     }
 
     function addLog(event, detail, actor) {
@@ -1360,9 +1261,7 @@
     }
 
     function renderLogs() {
-      // Desktop Table
-      const tbody = document.getElementById('activity-log-body');
-      tbody.innerHTML = state.logs.map(l => `
+      document.getElementById('activity-log-body').innerHTML = state.logs.map(l => `
         <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
           <td class="py-2.5 font-mono text-slate-500">${l.time}</td>
           <td class="py-2.5 font-semibold text-slate-800 dark:text-slate-200">${l.event}</td>
@@ -1371,18 +1270,14 @@
         </tr>
       `).join('');
 
-      // Mobile Card List (No horizontal scroll needed)
-      const mobileList = document.getElementById('activity-log-mobile');
-      mobileList.innerHTML = state.logs.map(l => `
+      document.getElementById('activity-log-mobile').innerHTML = state.logs.map(l => `
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${l.event}</span>
             <span class="text-[11px] font-mono text-slate-400">${l.time}</span>
           </div>
           <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">${l.detail}</p>
-          <div class="pt-0.5">
-            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700">${l.actor}</span>
-          </div>
+          <div class="pt-0.5"><span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700">${l.actor}</span></div>
         </div>
       `).join('');
     }
@@ -1390,69 +1285,12 @@
     function exportCsv() {
       const rows = [['Waktu', 'Aktivitas', 'Keterangan', 'Pelaksana'], ...state.logs.map(l => [l.time, l.event, l.detail, l.actor])];
       const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
       a.download = 'EcoHydro_RereFarm_Log.csv';
       a.click();
     }
 
-    // ================= THINGSBOARD CLOUD CONNECTION =================
-    async function connectThingsBoard() {
-      const host = document.getElementById('tb-host').value.trim().replace(/\/$/, '');
-      const username = document.getElementById('tb-email').value.trim();
-      const password = document.getElementById('tb-pass').value.trim();
-      const deviceId = document.getElementById('tb-device-id').value.trim();
-
-      if (!host || !username || !password || !deviceId) {
-        showToast('Lengkapi semua kolom koneksi ThingsBoard', 'error');
-        return;
-      }
-
-      try {
-        const res = await fetch(`${host}/api/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password })
-        });
-        if (!res.ok) throw new Error('Login ThingsBoard gagal');
-        const data = await res.json();
-        state.tbConfig = { host, token: data.token, deviceId };
-        state.cloudConnected = true;
-
-        document.getElementById('cloud-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
-        document.getElementById('pill-source-val').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span><span>${i18n[state.lang].source_cloud}</span>`;
-        closeModal('cloud-modal');
-        showToast('Berhasil terhubung ke ThingsBoard Cloud 24/7!', 'success');
-        pollThingsBoard();
-      } catch (err) {
-        showToast('Gagal terhubung: ' + err.message, 'error');
-      }
-    }
-
-    async function pollThingsBoard() {
-      if (!state.cloudConnected || !state.tbConfig.token) return;
-      try {
-        const keys = 'ph,tds,water_temp,temp,hum,phFault,tdsFault';
-        const res = await fetch(`${state.tbConfig.host}/api/plugins/telemetry/DEVICE/${state.tbConfig.deviceId}/values/timeseries?keys=${keys}`, {
-          headers: { 'X-Authorization': `Bearer ${state.tbConfig.token}` }
-        });
-        if (!res.ok) return;
-        const d = await res.json();
-        if (d.ph?.[0]) state.ph = parseFloat(d.ph[0].value);
-        if (d.tds?.[0]) state.tds = parseInt(d.tds[0].value);
-        if (d.water_temp?.[0]) state.waterTemp = parseFloat(d.water_temp[0].value);
-        if (d.temp?.[0]) state.airTemp = parseFloat(d.temp[0].value);
-        if (d.hum?.[0]) state.hum = parseFloat(d.hum[0].value);
-        document.getElementById('pill-updated-val').textContent = new Date().toTimeString().slice(0, 8);
-        updateUI();
-        pushChartPoint();
-      } catch (e) {}
-    }
-    setInterval(pollThingsBoard, 5000);
-
-    // ================= MODALS, TABS, THEME & TOAST =================
     function switchBottomTab(tab) {
       const isLogs = tab === 'logs';
       document.getElementById('panel-logs').classList.toggle('hidden', !isLogs);
@@ -1465,41 +1303,23 @@
         : 'admin-only-tab px-3 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition';
     }
 
-    function openModal(id) {
-      if (id === 'preset-modal' && !guardAdmin()) return;
-      document.getElementById(id).classList.remove('hidden');
-    }
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
+    function openModal(id) { if (id === 'preset-modal' && !guardAdmin()) return; document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     function toggleTheme() {
-      const html = document.documentElement;
-      html.classList.toggle('dark');
-      const isDark = html.classList.contains('dark');
-      document.getElementById('theme-icon').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-icon').setAttribute('data-lucide', document.documentElement.classList.contains('dark') ? 'sun' : 'moon');
       lucide.createIcons();
     }
-
     function showToast(msg, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-rose-600 text-white',
-        info: 'bg-slate-800 text-white'
-      };
+      const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-slate-800 text-white' };
       const el = document.createElement('div');
       el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-3 transition ${colors[type]}`;
       el.innerHTML = `<span>${msg}</span>`;
-      container.appendChild(el);
+      document.getElementById('toast-container').appendChild(el);
       setTimeout(() => el.remove(), 3500);
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      initChart();
-      setLanguage(state.lang);
-    });
+    window.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); initChart(); setLanguage(state.lang); });
   </script>
 </body>
 </html>
